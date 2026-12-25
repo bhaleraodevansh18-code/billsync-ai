@@ -63,6 +63,18 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const loginWithGoogle = async (credential, remember = true) => {
+    const res = await fetch(`${BASE}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential, remember }),
+    });
+    const data = await parseJson(res, 'Google sign-in failed.');
+    saveToken(data.token, remember);
+    setUser(data.user);
+    return data.user;
+  };
+
   const loginDemo = async () => {
     const res = await fetch(`${BASE}/auth/demo`, { method: 'POST' });
     const data = await parseJson(res, 'Could not start demo session.');
@@ -86,7 +98,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, loginDemo, forgotPassword, logout }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, loginWithGoogle, loginDemo, forgotPassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

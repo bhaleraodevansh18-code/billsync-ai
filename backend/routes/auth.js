@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
@@ -95,6 +96,56 @@ router.post('/login', authLimiter, async (req, res) => {
     res.json({ token: sign(user._id, remember), user: safe(user) });
   } catch (e) {
     res.status(500).json({ error: e.message || 'Could not sign in.' });
+  }
+});
+
+// POST /api/auth/google  (verifies a Google Identity Services ID token)
+router.post('/google', authLimiter, async (req, res) => {
+  try {
+    const credential = String(req.body?.credential || '').trim();
+    if (!credential) {
+      return res.status(400).json({ error: 'Missing Google credential.' });
+    }
+
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    const payload = await verifyRes.json().catch(() => null);
+
+    if (!verifyRes.ok || !payload?.email) {
+      return res.status(401).json({ error: 'Invalid or expired Google token.' });
+    }
+    if (String(payload.email_verified) !== 'true') {
+      return res.status(401).json({ error: 'Google email is not verified.' });
+    }
+    if (expectedClientId && payload.aud !== expectedClientId) {
+      return res.status(401).json({ error: 'Google token audience mismatch.' });
+    }
+
+    const email = String(payload.email).trim().toLowerCase();
+    const name = String(payload.name || email.split('@')[0]).trim();
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        name,
+        email,
+        password: crypto.randomBytes(24).toString('hex'),
+        role: 'user',
+        plan: 'free',
+        credits: 10,
+        lastActiveAt: new Date(),
+      });
+    } else {
+      user.lastActiveAt = new Date();
+      await user.save();
+    }
+
+    const remember = req.body?.remember !== false;
+    res.json({ token: sign(user._id, remember), user: safe(user) });
+  } catch {
+    res.status(500).json({ error: 'Could not sign in with Google.' });
   }
 });
 
