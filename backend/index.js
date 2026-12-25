@@ -57,6 +57,7 @@ async function seedAdminAndDefaults() {
 
 // Cached MongoDB connection helper (works for both long-running Node and Vercel Serverless)
 let dbPromise = null;
+let lastDbError = null;
 async function connectDb() {
   if (mongoose.connection.readyState === 1) return;
   if (!dbPromise) {
@@ -65,11 +66,13 @@ async function connectDb() {
         serverSelectionTimeoutMS: 8000,
       })
       .then(async () => {
+        lastDbError = null;
         console.log('MongoDB connected');
         await seedAdminAndDefaults();
       })
       .catch((e) => {
         dbPromise = null;
+        lastDbError = e.message;
         console.error('MongoDB connection error:', e.message);
       });
   }
@@ -153,6 +156,8 @@ setInterval(() => {
 app.get('/api/health', (_req, res) => res.json({
   ok: true,
   db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  hasMongoUri: Boolean(process.env.MONGO_URI),
+  dbError: mongoose.connection.readyState === 1 ? null : lastDbError,
   time: new Date().toISOString(),
 }));
 
