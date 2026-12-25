@@ -55,37 +55,70 @@ async function seedAdminAndDefaults() {
   }
 }
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/billsync')
-  .then(() => {
-    console.log('MongoDB connected');
-    return seedAdminAndDefaults();
-  })
-  .catch((e) => console.error('MongoDB connection error:', e.message));
+// Cached MongoDB connection helper (works for both long-running Node and Vercel Serverless)
+let dbPromise = null;
+async function connectDb() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!dbPromise) {
+    dbPromise = mongoose
+      .connect(process.env.MONGO_URI || 'mongodb://localhost:27017/billsync', {
+        serverSelectionTimeoutMS: 8000,
+      })
+      .then(async () => {
+        console.log('MongoDB connected');
+        await seedAdminAndDefaults();
+      })
+      .catch((e) => {
+        dbPromise = null;
+        console.error('MongoDB connection error:', e.message);
+      });
+  }
+  await dbPromise;
+}
+
+connectDb();
 
 const PORT = process.env.PORT || 3001;
 const TTL_MS = 24 * 60 * 60 * 1000; // files/batches auto-deleted after 24 hours
 const MAX_FILE_MB = 20;
 
-const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+const DEFAULT_ORIGINS = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
+  'https://billsysncai.in',
+  'https://www.billsysncai.in',
+  'https://billsyncai.in',
+  'https://www.billsyncai.in',
+  'https://billsync-ai.vercel.app',
+];
+const ALLOWED_ORIGINS = [
+  ...new Set([
+    ...DEFAULT_ORIGINS,
+    ...(process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean),
+  ]),
+];
 
 const app = express();
 app.disable('x-powered-by');
 app.use(securityHeaders);
 app.use(cors({
   origin(origin, cb) {
-    // Allow same-origin / server-to-server / CLI requests with no Origin header, or explicit allowlist
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+    // Allow same-origin / server-to-server / CLI requests with no Origin header, allowlist, or Vercel preview URLs
+    if (!origin || ALLOWED_ORIGINS.includes(origin) || /^https:\/\/billsync-ai[a-z0-9-]*\.vercel\.app$/i.test(origin)) {
+      return cb(null, true);
+    }
     return cb(new Error('CORS origin not allowed'));
   },
   credentials: true,
 }));
 app.use(express.json({ limit: '2mb' }));
 app.use(sanitizeNoSql);
+app.use('/api', async (_req, _res, next) => { await connectDb(); next(); });
 app.use('/api', generalLimiter);
+
+app.get('/', (_req, res) => res.json({ ok: true, service: 'BillSync AI API', health: '/api/health' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE_MB * 1024 * 1024, files: 50 } });
@@ -530,4 +563,8 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: message });
 });
 
-app.listen(PORT, () => console.log(`BillSync API listening on http://localhost:${PORT}`));
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`BillSync API listening on http://localhost:${PORT}`));
+}
+
+export default app;
