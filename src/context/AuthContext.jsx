@@ -37,8 +37,6 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ name, email, password }),
     });
     const data = await parseJson(res, 'Signup failed. Please try again.');
-    localStorage.setItem('bs_token', data.token);
-    setUser(data.user);
     return data.user;
   };
 

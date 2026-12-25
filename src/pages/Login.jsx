@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
-import { Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Loader2, Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Login() {
@@ -8,8 +8,9 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || '/';
+  const registered = Boolean(location.state?.registered);
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: location.state?.email || '', password: '' });
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -53,6 +54,16 @@ export default function Login() {
         <div className="rounded-2xl border border-slate-200 bg-surface p-8 shadow-lg shadow-black/25">
           <h1 className="text-xl font-semibold tracking-tight mb-1">Welcome back</h1>
           <p className="text-sm text-slate2 mb-6">Sign in to your account</p>
+
+          {registered && !error && (
+            <div
+              role="status"
+              className="mb-4 flex items-start gap-2.5 rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-sm text-emerald-700"
+            >
+              <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
+              <span>Account created! Please sign in to continue.</span>
+            </div>
+          )}
 
           {error && (
             <div

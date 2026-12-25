@@ -35,7 +35,7 @@ export default function Signup() {
     setBusy(true);
     try {
       await signup(form.name, form.email, form.password);
-      navigate('/', { replace: true });
+      navigate('/login', { replace: true, state: { registered: true, email: form.email.trim() } });
     } catch (err) {
       setError(err.message);
     } finally {
