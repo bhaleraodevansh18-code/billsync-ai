@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import BrandLogo from './BrandLogo.jsx';
 
 const links = [
   { to: '/converter', label: 'Converter' },
@@ -49,10 +50,16 @@ export default function Navbar() {
     <header className={`sticky top-0 z-40 bg-white/90 backdrop-blur border-b transition-shadow ${scrolled ? 'border-slate-200 shadow-sm' : 'border-slate-100'}`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="w-7 h-7 rounded-lg bg-brand text-white grid place-items-center text-sm font-bold">
-            {isAdmin ? <ShieldCheck size={16} /> : 'B'}
-          </span>
-          <span>BillSync<span className="text-brand">{isAdmin ? ' Admin' : ' AI'}</span></span>
+          {isAdmin ? (
+            <>
+              <span className="w-7 h-7 rounded-lg bg-brand text-white grid place-items-center text-sm font-bold">
+                <ShieldCheck size={16} />
+              </span>
+              <span>BillSync<span className="text-brand"> Admin</span></span>
+            </>
+          ) : (
+            <BrandLogo className="h-7 w-auto" />
+          )}
         </Link>
 
         <nav className="hidden md:flex items-center gap-7" aria-label="Main">
@@ -61,9 +68,9 @@ export default function Navbar() {
           {user ? (
             <div className={`flex items-center gap-3 ${navLinks.length ? 'pl-2 border-l border-slate-200' : ''}`}>
               <Link
-                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                to={user.role === 'admin' ? '/admin' : '/profile'}
                 className="flex items-center gap-2 text-sm text-navy hover:text-brand transition-colors"
-                title={user.email}
+                title="View account & payment history"
               >
                 <span className="w-7 h-7 rounded-full bg-brand/20 text-brand border border-brand/40 grid place-items-center text-xs font-semibold">
                   {user.role === 'admin' ? <ShieldCheck size={14} /> : initials}
@@ -102,10 +109,10 @@ export default function Navbar() {
           {navLinks.map((l) => <NavLink key={l.to} to={l.to} className={cls}>{l.label}</NavLink>)}
           {user ? (
             <div className={`${navLinks.length ? 'pt-3 border-t border-slate-100' : ''} flex items-center justify-between gap-3`}>
-              <div className="text-sm">
+              <Link to={user.role === 'admin' ? '/admin' : '/profile'} className="text-sm hover:text-brand transition-colors">
                 <div className="font-medium text-navy">{user.name}</div>
                 <div className="text-xs text-slate2">{user.email}</div>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

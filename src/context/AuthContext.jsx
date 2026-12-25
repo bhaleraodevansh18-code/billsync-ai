@@ -3,6 +3,17 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const BASE = import.meta.env.VITE_API_URL || '/api';
 const AuthContext = createContext(null);
 
+const getStoredToken = () => localStorage.getItem('bs_token') || sessionStorage.getItem('bs_token');
+const clearStoredToken = () => {
+  localStorage.removeItem('bs_token');
+  sessionStorage.removeItem('bs_token');
+};
+const saveToken = (token, remember = true) => {
+  clearStoredToken();
+  if (remember) localStorage.setItem('bs_token', token);
+  else sessionStorage.setItem('bs_token', token);
+};
+
 async function parseJson(res, fallback) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || fallback);
@@ -13,9 +24,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore session from localStorage on mount
+  // Restore session from localStorage or sessionStorage on mount
   useEffect(() => {
-    const token = localStorage.getItem('bs_token');
+    const token = getStoredToken();
     if (!token) {
       setLoading(false);
       return;
@@ -24,9 +35,9 @@ export function AuthProvider({ children }) {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
         if (d.user) setUser(d.user);
-        else localStorage.removeItem('bs_token');
+        else clearStoredToken();
       })
-      .catch(() => localStorage.removeItem('bs_token'))
+      .catch(() => clearStoredToken())
       .finally(() => setLoading(false));
   }, []);
 
@@ -40,25 +51,42 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const login = async (email, password) => {
+  const login = async (email, password, remember = true) => {
     const res = await fetch(`${BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, remember }),
     });
     const data = await parseJson(res, 'Login failed. Please check your credentials.');
-    localStorage.setItem('bs_token', data.token);
+    saveToken(data.token, remember);
     setUser(data.user);
     return data.user;
   };
 
+  const loginDemo = async () => {
+    const res = await fetch(`${BASE}/auth/demo`, { method: 'POST' });
+    const data = await parseJson(res, 'Could not start demo session.');
+    saveToken(data.token, false);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const forgotPassword = async (email) => {
+    const res = await fetch(`${BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    return parseJson(res, 'Could not send reset link.');
+  };
+
   const logout = () => {
-    localStorage.removeItem('bs_token');
+    clearStoredToken();
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, loginDemo, forgotPassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

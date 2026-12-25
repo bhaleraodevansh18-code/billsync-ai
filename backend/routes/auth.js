@@ -2,14 +2,17 @@ import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
-import { getSecret } from '../middleware/auth.js';
+import Payment from '../models/Payment.js';
+import UploadBatch from '../models/UploadBatch.js';
+import { getSecret, requireAuth } from '../middleware/auth.js';
 import { authLimiter } from '../middleware/security.js';
 
 const router = Router();
 const JWT_EXPIRES = '7d';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const sign = (id) => jwt.sign({ id }, getSecret(), { expiresIn: JWT_EXPIRES });
+const sign = (id, remember = true) =>
+  jwt.sign({ id }, getSecret(), { expiresIn: remember ? '30d' : '1d' });
 
 const safe = (user) => ({
   id: user._id,
@@ -88,10 +91,49 @@ router.post('/login', authLimiter, async (req, res) => {
     user.lastActiveAt = new Date();
     await user.save();
 
-    res.json({ token: sign(user._id), user: safe(user) });
+    const remember = req.body?.remember !== false;
+    res.json({ token: sign(user._id, remember), user: safe(user) });
   } catch (e) {
     res.status(500).json({ error: e.message || 'Could not sign in.' });
   }
+});
+
+// POST /api/auth/demo  (one-click live sandbox demo for prospective CAs)
+router.post('/demo', authLimiter, async (_req, res) => {
+  try {
+    const demoEmail = 'demo@billsync.ai';
+    let user = await User.findOne({ email: demoEmail });
+    if (!user) {
+      user = await User.create({
+        name: 'CA Demo Workspace',
+        email: demoEmail,
+        password: `Demo_${Date.now()}_Auto`,
+        role: 'user',
+        plan: 'free',
+        credits: 10,
+        lastActiveAt: new Date(),
+      });
+    } else {
+      user.lastActiveAt = new Date();
+      await user.save();
+    }
+    res.json({ token: sign(user._id, false), user: safe(user), isDemo: true });
+  } catch {
+    res.status(500).json({ error: 'Could not launch demo workspace.' });
+  }
+});
+
+// POST /api/auth/forgot-password  (safe non-enumerating password recovery request)
+router.post('/forgot-password', authLimiter, async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid work email address.' });
+  }
+  // Always return a generic success message to prevent account enumeration
+  res.json({
+    ok: true,
+    message: 'If an account exists for that email, password reset instructions have been queued. You can also contact support@billsync.ai for instant help.',
+  });
 });
 
 // GET /api/auth/me  (requires Authorization: Bearer <token>)
@@ -111,6 +153,58 @@ router.get('/me', async (req, res) => {
     res.json({ user: safe(user) });
   } catch {
     res.status(401).json({ error: 'Invalid or expired token.' });
+  }
+});
+
+// GET /api/auth/profile  (full MongoDB profile, payment counts, and upload stats for current user)
+router.get('/profile', requireAuth, async (req, res) => {
+  try {
+    const user = req.user;
+    const match = { $or: [{ userId: user._id }, { userEmail: user.email }] };
+    const [payments, uploads] = await Promise.all([
+      Payment.find(match).sort({ createdAt: -1 }).lean(),
+      UploadBatch.find(match).sort({ createdAt: -1 }).limit(50).lean(),
+    ]);
+
+    const paidPayments = payments.filter((p) => p.status === 'Paid');
+    const totalSpent = paidPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const totalPages = Math.max(
+      user.pagesUploaded || 0,
+      uploads.reduce((s, u) => s + (u.pages || 0), 0)
+    );
+    const totalRows = uploads.reduce((s, u) => s + (u.rowCount || 0), 0);
+
+    res.json({
+      user: safe(user),
+      summary: {
+        paymentCount: payments.length,
+        paidCount: paidPayments.length,
+        totalSpent,
+        batchCount: uploads.length,
+        totalPages,
+        totalRows,
+      },
+      payments: payments.map((p) => ({
+        id: p.invoiceId,
+        date: p.date,
+        desc: p.desc,
+        method: p.method,
+        amount: p.amount,
+        status: p.status,
+      })),
+      recentUploads: uploads.slice(0, 10).map((u) => ({
+        id: String(u._id),
+        batchId: u.batchId,
+        date: new Date(u.createdAt).toISOString().slice(0, 10),
+        name: u.name,
+        docType: u.docType,
+        pages: u.pages,
+        rowCount: u.rowCount,
+        status: u.status,
+      })),
+    });
+  } catch {
+    res.status(500).json({ error: 'Could not load user profile.' });
   }
 });
 

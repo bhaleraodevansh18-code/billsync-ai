@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import Admin from './pages/Admin.jsx';
+import Profile from './pages/Profile.jsx';
 import { seoPages } from './data/mockData.js';
 
 function ScrollTop() {
@@ -37,6 +38,7 @@ function AppShell() {
           <Route path="/converter" element={<ProtectedRoute><Converter /></ProtectedRoute>} />
           <Route path="/pricing" element={<ProtectedRoute><Pricing /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           {Object.entries(seoPages).map(([path, cfg]) => (
             <Route key={path} path={path} element={<ProtectedRoute><SeoPage {...cfg} path={path} /></ProtectedRoute>} />
           ))}

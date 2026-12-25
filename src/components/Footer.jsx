@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SUPPORT_EMAIL } from '../data/mockData.js';
+import BrandLogo from './BrandLogo.jsx';
 
 const col = 'text-sm text-slate2 hover:text-navy transition-colors';
 
@@ -8,9 +9,8 @@ export default function Footer() {
     <footer className="border-t border-slate-100 bg-surface mt-24">
       <div className="max-w-6xl mx-auto px-6 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="w-7 h-7 rounded-lg bg-brand text-white grid place-items-center text-sm font-bold">B</span>
-            BillSync<span className="text-brand -ml-1.5"> AI</span>
+          <Link to="/" className="inline-flex items-center">
+            <BrandLogo className="h-7 w-auto" />
           </Link>
           <p className="text-sm text-slate2 mt-4 max-w-xs">
             GST invoices, bank statements and lorry receipts to GSTR-2B Excel and Tally Prime XML.

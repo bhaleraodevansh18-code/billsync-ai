@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Loader2, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 
 const PERKS = [
   '10 free pages — no credit card needed',
@@ -53,11 +54,8 @@ export default function Signup() {
       <div className="relative min-h-[calc(100vh-4rem)] grid lg:grid-cols-2 place-items-center px-4 py-12 gap-8 max-w-5xl mx-auto">
         {/* Left: perks */}
         <div className="hidden lg:block w-full">
-          <div className="flex items-center gap-2 mb-8">
-            <span className="w-8 h-8 rounded-lg bg-brand text-white grid place-items-center text-sm font-bold">B</span>
-            <span className="font-semibold tracking-tight text-lg">
-              BillSync<span className="text-brand"> AI</span>
-            </span>
+          <div className="mb-8">
+            <BrandLogo className="h-8 w-auto" />
           </div>
           <h2 className="text-3xl font-semibold tracking-tight leading-snug mb-4">
             Stop typing bills.<br />
@@ -79,11 +77,8 @@ export default function Signup() {
         {/* Right: form */}
         <div className="w-full max-w-sm">
           {/* Logo (mobile only) */}
-          <div className="flex items-center justify-center gap-2 mb-8 lg:hidden">
-            <span className="w-8 h-8 rounded-lg bg-brand text-white grid place-items-center text-sm font-bold">B</span>
-            <span className="font-semibold tracking-tight text-lg">
-              BillSync<span className="text-brand"> AI</span>
-            </span>
+          <div className="flex items-center justify-center mb-8 lg:hidden">
+            <BrandLogo className="h-8 w-auto" />
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-surface p-8 shadow-lg shadow-black/25">

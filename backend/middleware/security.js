@@ -52,7 +52,9 @@ export function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 100, messag
   }, Math.min(windowMs, 5 * 60 * 1000)).unref();
 
   return (req, res, next) => {
-    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const fwd = req.headers['x-forwarded-for'];
+    const clientIp = typeof fwd === 'string' && fwd.length ? fwd.split(',')[0].trim() : null;
+    const ip = clientIp || req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
     const cutoff = now - windowMs;
     const list = (hits.get(ip) || []).filter((t) => t > cutoff);
@@ -69,19 +71,19 @@ export function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 100, messag
 
 export const generalLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 1000,
   message: 'Too many requests from this IP. Please slow down.',
 });
 
 export const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 15,
+  max: 30,
   message: 'Too many login/signup attempts. Please try again in 15 minutes.',
 });
 
 export const uploadLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 40,
+  max: 100,
   message: 'Upload rate limit reached. Please wait a few minutes before uploading more files.',
 });
 

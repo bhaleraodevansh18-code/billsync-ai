@@ -7,8 +7,10 @@ async function json(res) {
   return data;
 }
 
+const getToken = () => localStorage.getItem('bs_token') || sessionStorage.getItem('bs_token');
+
 const bearer = () => {
-  const token = localStorage.getItem('bs_token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -18,6 +20,7 @@ const authHeaders = () => ({
 });
 
 export const getCredits = () => fetch(`${BASE}/credits`, { headers: bearer() }).then(json);
+export const getProfile = () => fetch(`${BASE}/auth/profile`, { headers: authHeaders() }).then(json);
 export const getDashboard = () => fetch(`${BASE}/dashboard`, { headers: authHeaders() }).then(json);
 export const getBilling = () => fetch(`${BASE}/billing`, { headers: authHeaders() }).then(json);
 export const getBatches = () => fetch(`${BASE}/batches`, { headers: bearer() }).then(json);
