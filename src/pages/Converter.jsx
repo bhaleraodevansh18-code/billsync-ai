@@ -200,9 +200,9 @@ export default function Converter() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-6">
-        {/* Top: document / image preview */}
-        <section className="w-full rounded-xl border border-slate-200 bg-surface flex flex-col h-[400px] lg:h-[440px] overflow-hidden">
+      <div className="flex flex-col lg:flex-row gap-4 lg:h-[calc(100vh-10.5rem)] lg:min-h-[540px]">
+        {/* Left: document / image preview */}
+        <section className="lg:w-[42%] rounded-xl border border-slate-200 bg-surface flex flex-col min-h-[420px] overflow-hidden">
           <div className="flex items-center gap-1 px-3 py-2 border-b border-slate-200">
             <span className="text-sm font-medium truncate mr-auto">{batchId === 'up' && previews[fileIdx] ? previews[fileIdx].name : currentBatch.name}</span>
             <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.4, +(z - 0.2).toFixed(1)))} className={iconBtn}><ZoomOut size={16} /></button>
@@ -226,8 +226,8 @@ export default function Converter() {
           </div>
         </section>
 
-        {/* Bottom: full-width extracted data table */}
-        <section className="w-full min-w-0 rounded-xl border border-slate-200 bg-surface flex flex-col relative overflow-hidden min-h-[400px]">
+        {/* Right: extracted data table */}
+        <section className="lg:w-[58%] min-w-0 rounded-xl border border-slate-200 bg-surface flex flex-col relative overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs">
             <span className="text-sm font-medium mr-2">Extracted data <span className="text-slate2 font-normal">· {rows.length} {bank ? 'transactions' : 'rows'}</span></span>
             <span className={`px-2 py-1 rounded-full ${mmCount ? 'bg-warn text-yellow-700' : 'bg-emerald-50 text-emerald-700'}`}>
@@ -251,8 +251,8 @@ export default function Converter() {
             </div>
           )}
 
-          <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-sm min-w-[980px] border-separate border-spacing-0">
+          <div className="flex-1 overflow-auto">
+            <table className="text-sm min-w-max border-separate border-spacing-0">
               <thead>
                 <tr>
                   <th className="sticky top-0 z-20 bg-surface w-8 border-b border-slate-200" />

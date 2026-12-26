@@ -11,6 +11,7 @@ import { extractFile } from './extract.js';
 import { balanceBreaks } from './bank.js';
 import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
+import paymentRoutes from './routes/payments.js';
 import { optionalAuth, requireAuth } from './middleware/auth.js';
 import { securityHeaders, sanitizeNoSql, generalLimiter, uploadLimiter, hasValidMagicBytes } from './middleware/security.js';
 import User from './models/User.js';
@@ -117,7 +118,10 @@ app.use(cors({
   },
   credentials: true,
 }));
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({
+  limit: '2mb',
+  verify: (req, _res, buf) => { req.rawBody = buf.toString('utf8'); },
+}));
 app.use(sanitizeNoSql);
 app.use('/api', async (_req, _res, next) => { await connectDb(); next(); });
 app.use('/api', generalLimiter);
@@ -125,6 +129,7 @@ app.use('/api', generalLimiter);
 app.get('/', (_req, res) => res.json({ ok: true, service: 'BillSync AI API', health: '/api/health' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/payments', paymentRoutes);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE_MB * 1024 * 1024, files: 50 } });
 
 // ---------- in-memory state (swap for a DB later) ----------

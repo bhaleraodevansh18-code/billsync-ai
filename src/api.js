@@ -22,6 +22,20 @@ const authHeaders = () => ({
 export const getCredits = () => fetch(`${BASE}/credits`, { headers: bearer() }).then(json);
 export const getProfile = () => fetch(`${BASE}/auth/profile`, { headers: authHeaders() }).then(json);
 export const getDashboard = () => fetch(`${BASE}/dashboard`, { headers: authHeaders() }).then(json);
+export const createPaymentOrder = (planId) =>
+  fetch(`${BASE}/payments/create-order`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ planId }),
+  }).then(json);
+export const getPaymentStatus = (orderId) =>
+  fetch(`${BASE}/payments/status/${encodeURIComponent(orderId)}`, { headers: authHeaders() }).then(json);
+export const submitPaymentUtr = (orderId, utr, app) =>
+  fetch(`${BASE}/payments/submit-utr`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ orderId, utr, app }),
+  }).then(json);
 export const getBilling = () => fetch(`${BASE}/billing`, { headers: authHeaders() }).then(json);
 export const getBatches = () => fetch(`${BASE}/batches`, { headers: bearer() }).then(json);
 export const getBatch = (id) => fetch(`${BASE}/batches/${encodeURIComponent(id)}`, { headers: bearer() }).then(json);
