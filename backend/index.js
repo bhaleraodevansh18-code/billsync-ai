@@ -59,25 +59,33 @@ async function seedAdminAndDefaults() {
 // Cached MongoDB connection helper (works for both long-running Node and Vercel Serverless)
 let dbPromise = null;
 let lastDbError = null;
-async function connectDb() {
-  if (mongoose.connection.readyState === 1) return;
+async function connectDb(retries = 1) {
+  if (mongoose.connection.readyState === 1) return true;
   if (!dbPromise) {
     dbPromise = mongoose
       .connect(process.env.MONGO_URI || 'mongodb://localhost:27017/billsync', {
-        serverSelectionTimeoutMS: 8000,
+        serverSelectionTimeoutMS: 15000,
+        socketTimeoutMS: 25000,
+        maxPoolSize: 5,
       })
       .then(async () => {
         lastDbError = null;
         console.log('MongoDB connected');
         await seedAdminAndDefaults();
+        return true;
       })
       .catch((e) => {
         dbPromise = null;
         lastDbError = e.message;
         console.error('MongoDB connection error:', e.message);
+        return false;
       });
   }
-  await dbPromise;
+  const ok = await dbPromise;
+  if (!ok && retries > 0) {
+    return connectDb(retries - 1);
+  }
+  return ok;
 }
 
 connectDb();
@@ -126,7 +134,7 @@ app.use(sanitizeNoSql);
 app.use('/api', async (_req, _res, next) => { await connectDb(); next(); });
 app.use('/api', generalLimiter);
 
-app.get('/', (_req, res) => res.json({ ok: true, service: 'BillSync AI API', health: '/api/health' }));
+app.get('/', (_req, res) => res.json({ ok: true, service: 'billsysncai API', health: '/api/health' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
@@ -529,7 +537,7 @@ app.post('/api/export/xlsx', requireAuth, async (req, res) => {
       prev = +r.balance || 0;
     });
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="billsync-bank-statement.xlsx"');
+    res.setHeader('Content-Disposition', 'attachment; filename="billsysncai-bank-statement.xlsx"');
     await wb.xlsx.write(res);
     return res.end();
   }
@@ -551,7 +559,7 @@ app.post('/api/export/xlsx', requireAuth, async (req, res) => {
     if (String(r.gstin || '').length !== 15) row.getCell(4).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
   });
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  res.setHeader('Content-Disposition', 'attachment; filename="billsync-export.xlsx"');
+  res.setHeader('Content-Disposition', 'attachment; filename="billsysncai-export.xlsx"');
   await wb.xlsx.write(res);
   res.end();
 });
@@ -560,7 +568,7 @@ app.post('/api/export/tally', requireAuth, (req, res) => {
   const rows = req.body?.rows;
   if (!Array.isArray(rows)) return res.status(400).json({ error: 'rows must be an array' });
   res.setHeader('Content-Type', 'application/xml');
-  res.setHeader('Content-Disposition', 'attachment; filename="billsync-tally.xml"');
+  res.setHeader('Content-Disposition', 'attachment; filename="billsysncai-tally.xml"');
   res.send(buildTallyXml(rows));
 });
 

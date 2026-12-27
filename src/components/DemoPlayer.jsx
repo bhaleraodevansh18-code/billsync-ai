@@ -99,7 +99,7 @@ export default function DemoPlayer({ scene, onScene }) {
     <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
       <div className="flex items-center gap-1 px-4 py-2 border-b border-slate-100">
         <span className="w-2.5 h-2.5 rounded-full bg-slate-200" /><span className="w-2.5 h-2.5 rounded-full bg-slate-200" /><span className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-        <span className="ml-3 text-xs text-slate2">billsync.ai — {SCENES[current].title}</span>
+        <span className="ml-3 text-xs text-slate2">billsysncai.in — {SCENES[current].title}</span>
       </div>
       <div key={`${current}-${playing}`} className="h-72 p-6"><View /></div>
       <div className="px-4 py-3 border-t border-slate-100 flex items-center gap-3">

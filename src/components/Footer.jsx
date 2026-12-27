@@ -46,7 +46,7 @@ export default function Footer() {
 
       <div className="border-t border-slate-200">
         <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row gap-2 justify-between text-xs text-slate2">
-          <span>© {new Date().getFullYear()} BillSync AI. Made in India.</span>
+          <span>© {new Date().getFullYear()} billsysncai. Made in India.</span>
           <span>Your documents are never used to train models.</span>
         </div>
       </div>

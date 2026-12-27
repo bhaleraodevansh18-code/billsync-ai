@@ -58,7 +58,7 @@ function AdminLoginGate() {
             <ShieldCheck size={20} />
           </span>
           <span className="font-semibold tracking-tight text-lg">
-            BillSync<span className="text-brand"> Admin</span>
+            billsysncai<span className="text-brand"> Admin</span>
           </span>
         </div>
 

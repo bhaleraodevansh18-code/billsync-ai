@@ -55,7 +55,7 @@ export default function Navbar() {
               <span className="w-7 h-7 rounded-lg bg-brand text-white grid place-items-center text-sm font-bold">
                 <ShieldCheck size={16} />
               </span>
-              <span>BillSync<span className="text-brand"> Admin</span></span>
+              <span>billsysncai<span className="text-brand"> Admin</span></span>
             </>
           ) : (
             <BrandLogo className="h-7 w-auto" />

@@ -9,7 +9,7 @@ const router = Router();
 
 router.use((_req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ error: 'Database unavailable. Please ensure MongoDB is running.' });
+    return res.status(503).json({ error: 'Database is waking up — please click Refresh Data in a moment.' });
   }
   next();
 });

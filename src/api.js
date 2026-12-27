@@ -84,5 +84,5 @@ async function download(path, rows, filename, opening = null) {
   a.remove();
   URL.revokeObjectURL(url);
 }
-export const exportXlsx = (rows, opening) => download('/export/xlsx', rows, rows[0] && 'narration' in rows[0] ? 'billsync-bank-statement.xlsx' : 'billsync-export.xlsx', opening);
-export const exportTally = (rows) => download('/export/tally', rows, 'billsync-tally.xml');
+export const exportXlsx = (rows, opening) => download('/export/xlsx', rows, rows[0] && 'narration' in rows[0] ? 'billsysncai-bank-statement.xlsx' : 'billsysncai-export.xlsx', opening);
+export const exportTally = (rows) => download('/export/tally', rows, 'billsysncai-tally.xml');

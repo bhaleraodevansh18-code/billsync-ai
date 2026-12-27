@@ -134,7 +134,7 @@ export default function Home() {
       {/* How to use */}
       <section className="py-14 border-t border-slate-100" id="how-to-use">
         <Reveal>
-          <h2 className="text-xl font-semibold">How to use BillSync AI</h2>
+          <h2 className="text-xl font-semibold">How to use billsysncai</h2>
           <p className="text-sm text-slate2 mt-1">A 20-second walkthrough. Click a step to jump to it.</p>
         </Reveal>
         <Reveal className="mt-8" delay={100}>

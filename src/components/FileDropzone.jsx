@@ -56,7 +56,7 @@ export default function FileDropzone({ compact = false, label = 'Drop PDF, JPG, 
         return;
       }
       setError(/failed to fetch|networkerror/i.test(e.message)
-        ? 'Cannot reach the BillSync server. Start it with "npm run dev:all".'
+        ? 'Cannot reach the billsysncai server. Start it with "npm run dev:all".'
         : e.message);
       setBusy(false);
     }

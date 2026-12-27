@@ -42,7 +42,7 @@ const GST_HEADS = { CGST: 'Central Tax', SGST: 'State Tax', IGST: 'Integrated Ta
 
 export const isBankRows = (rows) => rows.length > 0 && 'narration' in rows[0];
 
-export function downloadCsv(rows, filename = 'billsync-export.csv') {
+export function downloadCsv(rows, filename = 'billsysncai-export.csv') {
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   if (isBankRows(rows)) {
     const head = ['Date', 'Narration', 'Ref No', 'Debit', 'Credit', 'Balance'];
@@ -108,7 +108,7 @@ export function normalizeInvoiceRow(r) {
   return { date: toTallyDate(r.date), invoiceNo, vendorName, gstin, hsn, purchaseLedger, taxable, cgst, sgst, igst, total };
 }
 
-export function downloadTallyXml(rows, filename = 'billsync-tally.xml') {
+export function downloadTallyXml(rows, filename = 'billsysncai-tally.xml') {
   if (isBankRows(rows)) return saveBlob(bankTallyXml(rows), filename, 'application/xml');
   const normalized = rows.map(normalizeInvoiceRow);
   const vouchers = normalized.map((r) => {

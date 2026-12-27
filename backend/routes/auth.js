@@ -183,7 +183,7 @@ router.post('/forgot-password', authLimiter, async (req, res) => {
   // Always return a generic success message to prevent account enumeration
   res.json({
     ok: true,
-    message: 'If an account exists for that email, password reset instructions have been queued. You can also contact support@billsync.ai for instant help.',
+    message: 'If an account exists for that email, password reset instructions have been queued. You can also contact support@billsysncai.in for instant help.',
   });
 });
 

@@ -29,7 +29,7 @@ const getYoupiConfig = () => ({
   merchantKey: process.env.YOUPI_MERCHANT_KEY || '',
   webhookSecret: process.env.YOUPI_WEBHOOK_SECRET || '',
   upiId: process.env.YOUPI_UPI_ID || '',
-  merchantName: process.env.YOUPI_MERCHANT_NAME || 'BillSync AI',
+  merchantName: process.env.YOUPI_MERCHANT_NAME || 'billsysncai',
 });
 
 const requireDb = (_req, res, next) => {

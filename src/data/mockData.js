@@ -1,6 +1,6 @@
 // Mock data layer. Replace these exports with fetch() calls to the .NET OCR API later.
 
-export const SUPPORT_EMAIL = 'support@billsync.ai';
+export const SUPPORT_EMAIL = 'support@billsysncai.in';
 
 export const batches = [
   { id: 'b1', name: 'Apr-2026 Purchase Invoices (12 files)', docType: 'GST Invoice' },
@@ -149,7 +149,7 @@ export const plans = [
 ];
 
 export const faqs = [
-  { q: 'Can BillSync AI read blurry WhatsApp photos?', a: 'Yes, in most cases. We auto-straighten, denoise and enhance photos before OCR. Fields with low confidence are flagged so you can fix them quickly in the editor. For best results, capture the bill flat, in good light.' },
+  { q: 'Can billsysncai read blurry WhatsApp photos?', a: 'Yes, in most cases. We auto-straighten, denoise and enhance photos before OCR. Fields with low confidence are flagged so you can fix them quickly in the editor. For best results, capture the bill flat, in good light.' },
   { q: 'Is the Tally Prime XML compatible with my Tally?', a: 'The XML follows the Tally Prime import schema for purchase vouchers (Import Data → Vouchers). Ledgers are created automatically if missing. It also works with Tally ERP 9 in most setups.' },
   { q: 'How secure are my files? What does 24-hour auto-deletion mean?', a: 'Uploaded files and extracted data are encrypted in transit and at rest, and are permanently deleted from our servers 24 hours after processing. We never use your documents to train models.' },
   { q: 'Can I buy extra page credits?', a: 'Yes. Buy a Credit Pack of 200 pages for ₹199 anytime — credits never expire. Pro subscribers can also top-up with extra packs when the monthly quota runs out.' },
@@ -161,7 +161,7 @@ export const seoPages = {
     subtitle: 'Convert SBI, HDFC, ICICI, Bank of India, Bank of Maharashtra, Axis, PNB and Kotak statements to clean Excel or Tally XML.',
     badges: ['SBI', 'HDFC', 'ICICI', 'Bank of India', 'Bank of Maharashtra', 'Axis', 'PNB', 'Kotak', 'PDF', 'Scanned PDF'],
     explanation: [
-      'Indian bank statements are notorious for multi-line narrations — a single UPI or NEFT entry often wraps across three or four lines. BillSync AI stitches every wrapped line back into one clean narration cell, so your reference numbers, payee names and UTRs stay together.',
+      'Indian bank statements are notorious for multi-line narrations — a single UPI or NEFT entry often wraps across three or four lines. billsysncai stitches every wrapped line back into one clean narration cell, so your reference numbers, payee names and UTRs stay together.',
       'Debit and credit columns are preserved exactly as printed. We detect separate Withdrawal/Deposit columns as well as single-column "Dr/Cr" layouts, and validate the running balance on every row so missing or misread amounts are caught immediately.',
       'Export to Excel for reconciliation or to Tally Prime XML as payment and receipt vouchers. Password-protected PDFs are supported, and files are auto-deleted after 24 hours.',
     ],
@@ -171,7 +171,7 @@ export const seoPages = {
     subtitle: 'Turn GST invoice PDFs and WhatsApp bill photos into Tally Prime XML — no more manual voucher entry.',
     badges: ['GST Invoice PDF', 'JPG', 'PNG', 'WhatsApp Photos', 'Tally Prime XML', 'GSTR-2B Excel', 'CGST / SGST / IGST', 'HSN'],
     explanation: [
-      'BillSync AI extracts invoice number, date, vendor name, GSTIN, HSN codes and the CGST, SGST and IGST split from messy PDFs and photographed bills — including invoices with multi-line item descriptions and mixed tax rates.',
+      'billsysncai extracts invoice number, date, vendor name, GSTIN, HSN codes and the CGST, SGST and IGST split from messy PDFs and photographed bills — including invoices with multi-line item descriptions and mixed tax rates.',
       'Every row is auto math-checked: if taxable value plus taxes does not equal the invoice total, the row turns yellow. GSTINs that are not 15 characters get a red border so you can fix them before filing.',
       'Download a Tally Prime XML that imports as purchase vouchers with ledgers auto-mapped, or a GSTR-2B ready Excel for reconciliation with the government portal.',
     ],
@@ -181,7 +181,7 @@ export const seoPages = {
     subtitle: 'Digitize lorry receipts and bilty — even handwritten ones — into a structured Excel sheet.',
     badges: ['Lorry Receipt', 'Bilty', 'Handwritten LR', 'JPG', 'PNG', 'PDF', 'Excel', 'Tally XML'],
     explanation: [
-      'Transport firms deal with stacks of LR copies in different formats. BillSync AI reads LR number, consignor, consignee, vehicle number, origin/destination, weight, freight and advance, even from handwritten and stamped copies.',
+      'Transport firms deal with stacks of LR copies in different formats. billsysncai reads LR number, consignor, consignee, vehicle number, origin/destination, weight, freight and advance, even from handwritten and stamped copies.',
       'Multi-line goods descriptions and charges (hamali, detention, door delivery) are kept together on one row, with freight totals checked so errors are highlighted for review.',
       'Export a clean Excel for billing and reconciliation, or push freight bills to Tally Prime as vouchers. Files auto-delete after 24 hours.',
     ],
