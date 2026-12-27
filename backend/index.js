@@ -14,6 +14,7 @@ import adminRoutes from './routes/admin.js';
 import paymentRoutes from './routes/payments.js';
 import { optionalAuth, requireAuth } from './middleware/auth.js';
 import { securityHeaders, sanitizeNoSql, generalLimiter, uploadLimiter, hasValidMagicBytes } from './middleware/security.js';
+import { connectDb, getDbError } from './db.js';
 import User from './models/User.js';
 import UploadBatch from './models/UploadBatch.js';
 import Payment from './models/Payment.js';
@@ -56,39 +57,15 @@ async function seedAdminAndDefaults() {
   }
 }
 
-// Cached MongoDB connection helper (works for both long-running Node and Vercel Serverless)
-let dbPromise = null;
-let lastDbError = null;
-async function connectDb(retries = 1) {
-  if (mongoose.connection.readyState === 1) return true;
-  if (!dbPromise) {
-    dbPromise = mongoose
-      .connect(process.env.MONGO_URI || 'mongodb://localhost:27017/billsync', {
-        serverSelectionTimeoutMS: 15000,
-        socketTimeoutMS: 25000,
-        maxPoolSize: 5,
-      })
-      .then(async () => {
-        lastDbError = null;
-        console.log('MongoDB connected');
-        await seedAdminAndDefaults();
-        return true;
-      })
-      .catch((e) => {
-        dbPromise = null;
-        lastDbError = e.message;
-        console.error('MongoDB connection error:', e.message);
-        return false;
-      });
-  }
-  const ok = await dbPromise;
-  if (!ok && retries > 0) {
-    return connectDb(retries - 1);
-  }
-  return ok;
+let seeded = false;
+async function ensureSeeded() {
+  if (seeded) return;
+  seeded = true;
+  await seedAdminAndDefaults();
 }
 
-connectDb();
+// Initial warm-up (non-blocking)
+connectDb().then((ok) => { if (ok) ensureSeeded(); });
 
 const PORT = process.env.PORT || 3001;
 const TTL_MS = 24 * 60 * 60 * 1000; // files/batches auto-deleted after 24 hours
@@ -131,7 +108,11 @@ app.use(express.json({
   verify: (req, _res, buf) => { req.rawBody = buf.toString('utf8'); },
 }));
 app.use(sanitizeNoSql);
-app.use('/api', async (_req, _res, next) => { await connectDb(); next(); });
+app.use('/api', async (_req, _res, next) => {
+  const ok = await connectDb();
+  if (ok) await ensureSeeded();
+  next();
+});
 app.use('/api', generalLimiter);
 
 app.get('/', (_req, res) => res.json({ ok: true, service: 'billsysncai API', health: '/api/health' }));
@@ -171,7 +152,7 @@ app.get('/api/health', (_req, res) => res.json({
   ok: true,
   db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
   hasMongoUri: Boolean(process.env.MONGO_URI),
-  dbError: mongoose.connection.readyState === 1 ? null : lastDbError,
+  dbError: mongoose.connection.readyState === 1 ? null : getDbError(),
   time: new Date().toISOString(),
 }));
 

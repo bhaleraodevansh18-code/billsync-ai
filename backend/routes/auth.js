@@ -7,6 +7,7 @@ import Payment from '../models/Payment.js';
 import UploadBatch from '../models/UploadBatch.js';
 import { getSecret, requireAuth } from '../middleware/auth.js';
 import { authLimiter } from '../middleware/security.js';
+import { requireDb } from '../db.js';
 
 const router = Router();
 const JWT_EXPIRES = '7d';
@@ -27,13 +28,6 @@ const safe = (user) => ({
   lastActiveAt: user.lastActiveAt,
   createdAt: user.createdAt,
 });
-
-const requireDb = (_req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ error: 'Database unavailable. Please ensure MongoDB is running.' });
-  }
-  next();
-};
 
 router.use(requireDb);
 

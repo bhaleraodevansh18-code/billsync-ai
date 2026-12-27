@@ -4,15 +4,11 @@ import User from '../models/User.js';
 import UploadBatch from '../models/UploadBatch.js';
 import Payment from '../models/Payment.js';
 import { requireAdmin } from '../middleware/auth.js';
+import { requireDb } from '../db.js';
 
 const router = Router();
 
-router.use((_req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ error: 'Database is waking up — please click Refresh Data in a moment.' });
-  }
-  next();
-});
+router.use(requireDb);
 
 router.use(requireAdmin);
 

@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import Payment from '../models/Payment.js';
 import User from '../models/User.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requireDb } from '../db.js';
 
 const router = Router();
 
@@ -31,13 +32,6 @@ const getYoupiConfig = () => ({
   upiId: process.env.YOUPI_UPI_ID || '',
   merchantName: process.env.YOUPI_MERCHANT_NAME || 'billsysncai',
 });
-
-const requireDb = (_req, res, next) => {
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ error: 'Database unavailable. Please try again shortly.' });
-  }
-  next();
-};
 
 // Verify YouPI-PG HMAC-SHA256 webhook signature securely (constant-time compare)
 function verifyWebhookSignature(rawBody, signature, secret) {
