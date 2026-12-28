@@ -3,10 +3,10 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
-import Footer from './components/Footer.jsx';
+import AppSidebar from './components/AppSidebar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Landing from './pages/Landing.jsx';
-import Home from './pages/Home.jsx';
+import WorkspaceHub from './pages/WorkspaceHub.jsx';
 import Converter from './pages/Converter.jsx';
 import Pricing from './pages/Pricing.jsx';
 import SeoPage from './pages/SeoPage.jsx';
@@ -32,20 +32,31 @@ function RootEntry() {
       </div>
     );
   }
-  return user ? <Home /> : <Landing />;
+  return user ? <WorkspaceHub /> : <Landing />;
 }
 
 function AppShell() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const isAuthPage = pathname === '/login' || pathname === '/signup';
-  const showChrome = Boolean(user) && !isAuthPage;
+  const isAdmin = user?.role === 'admin';
+  const showUserSidebar = Boolean(user) && !isAdmin && !isAuthPage;
+  const showAdminNavbar = Boolean(user) && isAdmin && !isAuthPage;
 
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollTop />
-      {showChrome && <Navbar />}
-      <main className={`flex-1 ${showChrome ? 'pt-16' : ''}`}>
+      {showUserSidebar && <AppSidebar />}
+      {showAdminNavbar && <Navbar />}
+      <main
+        className={`flex-1 ${
+          showUserSidebar
+            ? 'pt-14 lg:pt-0 lg:pl-[240px]'
+            : showAdminNavbar
+              ? 'pt-16'
+              : ''
+        }`}
+      >
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
@@ -61,7 +72,6 @@ function AppShell() {
           <Route path="*" element={<RootEntry />} />
         </Routes>
       </main>
-      {showChrome && user?.role !== 'admin' && <Footer />}
     </div>
   );
 }
