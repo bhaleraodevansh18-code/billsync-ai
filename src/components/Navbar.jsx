@@ -47,7 +47,7 @@ export default function Navbar() {
     `relative text-sm py-1 transition-colors ${isActive ? 'text-navy font-medium after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-px after:bg-brand' : 'text-slate2 hover:text-navy'}`;
 
   return (
-    <header className={`sticky top-0 z-40 bg-white/90 backdrop-blur border-b transition-shadow ${scrolled ? 'border-slate-200 shadow-sm' : 'border-slate-100'}`}>
+    <header className={`fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-b transition-shadow ${scrolled ? 'border-slate-200 shadow-sm' : 'border-slate-100'}`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2 font-semibold tracking-tight">
           {isAdmin ? (

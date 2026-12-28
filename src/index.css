@@ -2,7 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root { color-scheme: dark; --ruler-rail: 60px; }
+html.has-ruler,
+html.has-ruler body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html.has-ruler::-webkit-scrollbar,
+html.has-ruler body::-webkit-scrollbar {
+  display: none;
+}
 body { @apply bg-white text-navy font-sans antialiased; }
 ::selection { background: rgba(255, 109, 90, .35); }
 
@@ -120,6 +129,25 @@ td, th, .tabular-nums { font-variant-numeric: tabular-nums; }
 @keyframes syncGlow {
   0%, 100% { opacity: 0.35; transform: scale(0.92); }
   50%      { opacity: 0.72; transform: scale(1.12); }
+}
+@keyframes marqueeScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes nodeRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 74, 0.38); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 107, 74, 0); }
+}
+.anim-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+.anim-marquee:hover {
+  animation-play-state: paused;
+}
+.anim-node-ring {
+  animation: nodeRing 2.6s ease-in-out infinite;
 }
 .anim-sync-spin {
   transform-origin: center;

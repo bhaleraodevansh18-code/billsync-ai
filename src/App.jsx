@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Landing from './pages/Landing.jsx';
 import Home from './pages/Home.jsx';
 import Converter from './pages/Converter.jsx';
 import Pricing from './pages/Pricing.jsx';
@@ -21,20 +23,34 @@ function ScrollTop() {
   return null;
 }
 
+function RootEntry() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0F0B1A] grid place-items-center">
+        <Loader2 size={28} className="animate-spin text-brand" />
+      </div>
+    );
+  }
+  return user ? <Home /> : <Landing />;
+}
+
 function AppShell() {
   const { user } = useAuth();
-  const showChrome = Boolean(user);
+  const { pathname } = useLocation();
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
+  const showChrome = Boolean(user) && !isAuthPage;
 
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollTop />
       {showChrome && <Navbar />}
-      <main className="flex-1">
+      <main className={`flex-1 ${showChrome ? 'pt-16' : ''}`}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/" element={<RootEntry />} />
           <Route path="/converter" element={<ProtectedRoute><Converter /></ProtectedRoute>} />
           <Route path="/pricing" element={<ProtectedRoute><Pricing /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
@@ -42,7 +58,7 @@ function AppShell() {
           {Object.entries(seoPages).map(([path, cfg]) => (
             <Route key={path} path={path} element={<ProtectedRoute><SeoPage {...cfg} path={path} /></ProtectedRoute>} />
           ))}
-          <Route path="*" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="*" element={<RootEntry />} />
         </Routes>
       </main>
       {showChrome && user?.role !== 'admin' && <Footer />}
