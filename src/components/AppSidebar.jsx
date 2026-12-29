@@ -199,17 +199,19 @@ export default function AppSidebar() {
 
   return (
     <>
-      {/* Desktop fixed top-right Logout button */}
-      <button
-        type="button"
-        onClick={handleLogout}
-        title="Log out"
-        aria-label="Log out"
-        className="hidden lg:inline-flex items-center gap-1.5 fixed top-4 right-5 z-40 rounded-lg border border-white/10 bg-[#181426]/90 backdrop-blur-md hover:border-[#FF6B4A]/60 hover:text-[#FFF0EB] text-[#a79fbd] text-xs font-medium px-3 py-2 shadow-lg shadow-black/25 transition-colors"
-      >
-        <LogOut size={15} />
-        <span>Log out</span>
-      </button>
+      {/* Desktop fixed top bar with clean right-aligned Log out button */}
+      <header className="hidden lg:flex items-center justify-end fixed top-0 left-[240px] right-0 h-14 z-30 bg-[#0F0B1A]/90 backdrop-blur-xl border-b border-white/[0.08] px-6">
+        <button
+          type="button"
+          onClick={handleLogout}
+          title="Log out"
+          aria-label="Log out"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.03] hover:border-[#FF6B4A]/60 hover:text-[#FFF0EB] text-[#a79fbd] text-xs font-medium px-3.5 py-2 transition-colors"
+        >
+          <LogOut size={15} />
+          <span>Log out</span>
+        </button>
+      </header>
 
       {/* Mobile top bar */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 bg-[#120E1E]/95 backdrop-blur-xl border-b border-white/[0.08] px-4 flex items-center justify-between">

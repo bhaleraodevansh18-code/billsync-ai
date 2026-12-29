@@ -51,7 +51,7 @@ function AppShell() {
       <main
         className={`flex-1 ${
           showUserSidebar
-            ? 'pt-14 lg:pt-0 lg:pl-[240px]'
+            ? 'pt-14 lg:pl-[240px]'
             : showAdminNavbar
               ? 'pt-16'
               : ''

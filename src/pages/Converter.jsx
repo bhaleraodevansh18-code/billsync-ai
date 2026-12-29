@@ -6,11 +6,14 @@ import {
 } from 'lucide-react';
 import InvoicePreview from '../components/InvoicePreview.jsx';
 import Toast, { tallyToast } from '../components/Toast.jsx';
-import TallyPreview from '../components/TallyPreview.jsx';
+import TallyPreview, { downloadReadableCopy } from '../components/TallyPreview.jsx';
+import ExportFormatModal from '../components/ExportFormatModal.jsx';
 import UpgradeModal from '../components/UpgradeModal.jsx';
 import { BankStatementPreview, LorryReceiptPreview } from '../components/DocPreviews.jsx';
 import { batches, initialRows, initialCredits, sampleSets } from '../data/mockData.js';
-import { downloadCsv, downloadTallyXml, isBankRows } from '../utils/download.js';
+import {
+  downloadCsv, downloadTallyXml, downloadJson, downloadWordDoc, printPdfReport, isBankRows,
+} from '../utils/download.js';
 import { getCredits, getBatch, saveRows, exportXlsx, exportTally } from '../api.js';
 
 const TOL = 0.01;
@@ -86,9 +89,11 @@ export default function Converter() {
   const [saveState, setSaveState] = useState('idle');
   const [toast, setToast] = useState(null);
   const [preview, setPreview] = useState(false);
+  const [showExportPicker, setShowExportPicker] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [progress, setProgress] = useState(fresh ? 0 : 100);
   const loaded = useRef(false);
+  const promptedExport = useRef(false);
 
   const docType = (batchId === 'up' && docTypeOverride) || currentBatch.docType;
   const bank = rows.length ? isBankRows(rows) : docType === 'Bank Statement';
@@ -102,11 +107,28 @@ export default function Converter() {
     return () => clearInterval(t);
   }, [fresh]);
 
+  // Prompt user to choose export format automatically after scan finishes
+  useEffect(() => {
+    if (!promptedExport.current && fresh && progress >= 100 && rows.length > 0) {
+      promptedExport.current = true;
+      setShowExportPicker(true);
+    }
+  }, [fresh, progress, rows.length]);
+
   useEffect(() => {
     getCredits().then((c) => { setCredits(c); if (c.left <= 0) setShowUpgrade(true); }).catch(() => {});
     if (serverBatchId) {
       getBatch(serverBatchId)
-        .then((b) => { setRows(b.rows); setDocTypeOverride(b.docType); setWarnings(b.warnings || []); setOpening(b.opening ?? null); })
+        .then((b) => {
+          setRows(b.rows);
+          setDocTypeOverride(b.docType);
+          setWarnings(b.warnings || []);
+          setOpening(b.opening ?? null);
+          if (!promptedExport.current && b.rows?.length > 0) {
+            promptedExport.current = true;
+            setShowExportPicker(true);
+          }
+        })
         .catch((e) => setLoadError(e.message));
     }
   }, [serverBatchId]);
@@ -121,6 +143,12 @@ export default function Converter() {
   }, [rows, serverBatchId]);
 
   const doExport = async (kind) => {
+    const title = currentBatch.name || 'billsysncai Extracted Data';
+    if (kind === 'csv') { downloadCsv(rows); return; }
+    if (kind === 'json') { downloadJson(rows); return; }
+    if (kind === 'doc') { downloadWordDoc(rows, title); return; }
+    if (kind === 'pdf') { printPdfReport(rows, title); return; }
+    if (kind === 'html') { downloadReadableCopy(rows); return; }
     try { await (kind === 'xlsx' ? exportXlsx(rows, opening) : exportTally(rows)); }
     catch { kind === 'xlsx' ? downloadCsv(rows) : downloadTallyXml(rows); }
     if (kind === 'tally') setToast(tallyToast);
@@ -194,7 +222,7 @@ export default function Converter() {
           </span>
         )}
         <div className="flex flex-wrap gap-2 lg:ml-auto">
-          <button onClick={() => doExport('xlsx')} className={`${btn} bg-brand hover:bg-brand-dark text-white font-medium`}><Download size={16} /> Download Excel (.xlsx)</button>
+          <button onClick={() => setShowExportPicker(true)} className={`${btn} bg-brand hover:bg-brand-dark text-white font-medium`}><Download size={16} /> Export Format</button>
           <button onClick={() => setPreview(true)} className={`${btn} border border-slate-300 hover:border-brand`}><Eye size={16} /> Preview Tally entries</button>
           <button onClick={() => doExport('tally')} className={`${btn} border border-slate-300 hover:border-brand`}><FileCode2 size={16} /> Download Tally XML</button>
         </div>
@@ -345,6 +373,15 @@ export default function Converter() {
       </div>
       <Toast message={toast} onClose={() => setToast(null)} />
       {preview && <TallyPreview rows={rows} onClose={() => setPreview(false)} onDownload={() => { doExport('tally'); setPreview(false); }} />}
+      {showExportPicker && (
+        <ExportFormatModal
+          rowCount={rows.length}
+          docType={docType}
+          batchName={currentBatch.name}
+          onSelect={(fmt) => { doExport(fmt); setShowExportPicker(false); }}
+          onClose={() => setShowExportPicker(false)}
+        />
+      )}
       {showUpgrade && <UpgradeModal onClose={() => setShowUpgrade(false)} />}
     </div>
   );
