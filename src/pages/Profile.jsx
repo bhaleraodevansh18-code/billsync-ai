@@ -115,7 +115,7 @@ export default function Profile() {
   const th = 'px-3 py-2.5 text-left text-xs uppercase tracking-wider text-slate2 font-medium';
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-slate2 hover:text-navy transition-colors">
           <ArrowLeft size={15} />
@@ -152,9 +152,9 @@ export default function Profile() {
               </span>
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate2">
-              <span className="inline-flex items-center gap-1.5"><Mail size={13} />{u.email}</span>
-              <span className="inline-flex items-center gap-1.5"><Calendar size={13} />Joined {fmtDate(u.createdAt)}</span>
-              <span className="inline-flex items-center gap-1.5"><Clock size={13} />Last active {fmtDateTime(u.lastActiveAt)}</span>
+              <span className="inline-flex items-center gap-1.5 break-all"><Mail size={13} className="shrink-0" />{u.email}</span>
+              <span className="inline-flex items-center gap-1.5"><Calendar size={13} className="shrink-0" />Joined {fmtDate(u.createdAt)}</span>
+              <span className="inline-flex items-center gap-1.5"><Clock size={13} className="shrink-0" />Last active {fmtDateTime(u.lastActiveAt)}</span>
             </div>
           </div>
         </div>

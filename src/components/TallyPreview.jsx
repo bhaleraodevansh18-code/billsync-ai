@@ -80,10 +80,10 @@ export default function TallyPreview({ rows, onClose, onDownload }) {
   return (
     <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Tally entries preview" className="bg-surface border border-slate-300 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200">
-          <FileCode2 size={18} className="text-brand" />
-          <div className="mr-auto">
-            <div className="font-medium">Tally Prime Voucher Preview</div>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200">
+          <FileCode2 size={18} className="text-brand shrink-0" />
+          <div className="mr-auto min-w-[160px]">
+            <div className="font-medium text-sm sm:text-base">Tally Prime Voucher Preview</div>
             <div className="text-xs text-slate2">{entries.length} balanced voucher{entries.length === 1 ? '' : 's'} · pure Tally Prime XML ready for import</div>
           </div>
           <div className="flex items-center rounded-lg border border-slate-200 p-0.5 bg-white">

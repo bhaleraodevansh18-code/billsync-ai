@@ -52,8 +52,8 @@ function Preview({ docType, file }) {
   if (file) {
     if (broken) return <p className="text-sm text-slate2 max-w-xs text-center">Preview expired after a page reload. Upload the file again to see it here.</p>;
     return file.type === 'application/pdf'
-      ? <iframe title={file.name} src={`${file.url}#toolbar=0&navpanes=0`} className="w-[520px] h-[680px] bg-white rounded shadow-md" />
-      : <img src={file.url} alt={file.name} onError={() => setBroken(true)} className="max-w-[520px] max-h-[680px] rounded shadow-md" />;
+      ? <iframe title={file.name} src={`${file.url}#toolbar=0&navpanes=0`} className="w-full max-w-[520px] h-[420px] sm:h-[680px] bg-white rounded shadow-md" />
+      : <img src={file.url} alt={file.name} onError={() => setBroken(true)} className="w-full max-w-[520px] max-h-[420px] sm:max-h-[680px] object-contain rounded shadow-md" />;
   }
   if (docType === 'Bank Statement') return <BankStatementPreview />;
   if (docType === 'Transport LR') return <LorryReceiptPreview />;
@@ -203,7 +203,7 @@ export default function Converter() {
   const issueLabel = bank ? 'balance mismatch' : 'math mismatch';
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
       {/* Top bar */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="inline-flex items-center gap-2 border border-slate-200 rounded-lg px-3 py-2 text-sm bg-surface max-w-full">
@@ -334,7 +334,7 @@ export default function Converter() {
                         );
                       })}
                       <td className="border-b border-slate-100 text-center">
-                        <button aria-label="Delete row" onClick={() => delRow(r.id)} className="p-1 text-slate-500 opacity-0 group-hover/row:opacity-100 hover:text-red-400 focus:opacity-100"><Trash2 size={14} /></button>
+                        <button aria-label="Delete row" onClick={() => delRow(r.id)} className="p-2 sm:p-1 text-slate-400 lg:text-slate-500 opacity-100 lg:opacity-0 lg:group-hover/row:opacity-100 hover:text-red-400 focus:opacity-100"><Trash2 size={15} /></button>
                       </td>
                     </tr>
                   );
@@ -349,7 +349,7 @@ export default function Converter() {
               <button onClick={rerun} className={`${btn} border border-slate-300 hover:border-brand`}><Calculator size={16} /> Re-run {bank ? 'Balance' : 'Math'} Check</button>
               <span className="ml-auto text-xs text-slate2 hidden sm:block">Tip: click a ⚠ icon to auto-fix that row's {bank ? 'balance' : 'total'}</span>
             </div>
-            <div className="grid grid-cols-3 gap-2 mt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
               {summary.map(([l, v], i) => (
                 <div key={l} className={`rounded-lg px-3 py-2 ${i === 2 ? 'bg-brand/10 border border-brand/40' : 'bg-slate-100'}`}>
                   <div className="text-[11px] text-slate2">{l}</div>

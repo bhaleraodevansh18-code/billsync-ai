@@ -69,7 +69,7 @@ export default function WorkspaceHub() {
   const { user } = useAuth();
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-10 lg:py-14">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14">
       {/* Studiovity-style centered Hub header */}
       <div className="text-center max-w-2xl mx-auto">
         <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF8A65] mb-3">
@@ -84,7 +84,7 @@ export default function WorkspaceHub() {
       </div>
 
       {/* Clean Modules Container Card */}
-      <section className="mt-10 rounded-2xl border border-white/[0.08] bg-[#161224] p-6 sm:p-8 shadow-xl shadow-black/25">
+      <section className="mt-8 sm:mt-10 rounded-2xl border border-white/[0.08] bg-[#161224] p-4 sm:p-8 shadow-xl shadow-black/25">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#FFF0EB]">Modules</h2>

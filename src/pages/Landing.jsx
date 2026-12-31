@@ -86,9 +86,9 @@ export default function Landing() {
       <RulerScrollbar />
       {/* Fixed Marketing Navbar */}
       <header className="fixed top-0 left-0 right-0 z-40 bg-[#0F0B1A]/90 backdrop-blur-xl border-b border-white/[0.08] md:pr-[60px]">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Link to="/" className="shrink-0">
-            <BrandLogo className="h-7 w-auto" animate />
+            <BrandLogo className="h-6 sm:h-7 w-auto" animate />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm text-[#a79fbd]" aria-label="Marketing">
@@ -98,27 +98,27 @@ export default function Landing() {
             <a href="#faq" className="hover:text-[#FFF0EB] transition-colors">FAQ</a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <Link
               to="/login"
-              className="text-sm font-medium text-[#FFF0EB] hover:text-[#FF8A65] px-3.5 py-2 rounded-lg transition-colors"
+              className="text-xs sm:text-sm font-medium text-[#FFF0EB] hover:text-[#FF8A65] px-2.5 sm:px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap"
             >
               Log in
             </Link>
             <Link
               to="/signup"
-              className="text-sm font-semibold text-white px-4 py-2 rounded-lg shadow-lg shadow-[#FF6B4A]/25 hover:shadow-[#FF6B4A]/40 transition-all inline-flex items-center gap-1.5"
+              className="text-xs sm:text-sm font-semibold text-white px-3 sm:px-4 py-2 rounded-lg shadow-lg shadow-[#FF6B4A]/25 hover:shadow-[#FF6B4A]/40 transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
               style={{ background: 'linear-gradient(135deg, #FF6B4A 0%, #FF8A65 100%)' }}
             >
               <span>Sign up free</span>
-              <ArrowRight size={14} />
+              <ArrowRight size={14} className="hidden sm:inline" />
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-32 sm:pt-40 pb-16 px-6">
+      <section className="relative pt-28 sm:pt-40 pb-16 px-4 sm:px-6">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div
             className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full blur-[140px] opacity-25"
@@ -145,10 +145,10 @@ export default function Landing() {
             Upload GST invoice PDFs, WhatsApp bill photos, bank statements, or lorry receipts. billsysncai extracts every row, validates tax math, and exports GSTR-2B Excel and pure Tally Prime XML.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+          <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <Link
               to="/signup"
-              className="text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-[#FF6B4A]/30 hover:shadow-[#FF6B4A]/45 transition-all inline-flex items-center gap-2"
+              className="text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-[#FF6B4A]/30 hover:shadow-[#FF6B4A]/45 transition-all inline-flex items-center justify-center gap-2"
               style={{ background: 'linear-gradient(135deg, #FF6B4A 0%, #FF8A65 100%)' }}
             >
               <span>Start Free — 10 Pages</span>
@@ -156,7 +156,7 @@ export default function Landing() {
             </Link>
             <Link
               to="/login"
-              className="text-sm font-medium text-[#FFF0EB] border border-white/15 hover:border-[#FF6B4A]/60 bg-white/[0.03] hover:bg-white/[0.06] px-6 py-3 rounded-xl transition-colors"
+              className="text-sm font-medium text-[#FFF0EB] border border-white/15 hover:border-[#FF6B4A]/60 bg-white/[0.03] hover:bg-white/[0.06] px-6 py-3 rounded-xl transition-colors text-center"
             >
               Log in to Workspace
             </Link>
@@ -344,10 +344,10 @@ export default function Landing() {
           <p className="text-sm sm:text-base text-[#a79fbd] mt-3 max-w-xl mx-auto">
             Create your free account in 10 seconds and convert your first 10 pages free.
           </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <Link
               to="/signup"
-              className="text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-[#FF6B4A]/30 inline-flex items-center gap-2"
+              className="text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-[#FF6B4A]/30 inline-flex items-center justify-center gap-2"
               style={{ background: 'linear-gradient(135deg, #FF6B4A 0%, #FF8A65 100%)' }}
             >
               <span>Create Free Account</span>
@@ -355,7 +355,7 @@ export default function Landing() {
             </Link>
             <Link
               to="/login"
-              className="text-sm font-medium text-[#FFF0EB] border border-white/15 hover:border-white/35 px-6 py-3 rounded-xl transition-colors"
+              className="text-sm font-medium text-[#FFF0EB] border border-white/15 hover:border-white/35 px-6 py-3 rounded-xl transition-colors text-center"
             >
               Log in
             </Link>
