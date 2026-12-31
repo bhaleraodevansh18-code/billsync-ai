@@ -22,26 +22,35 @@ export default function GoogleSignInButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const wrapperRef = useRef(null);
   const gisBtnRef = useRef(null);
+  const onCredentialRef = useRef(onCredential);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onCredentialRef.current = onCredential;
+    onErrorRef.current = onError;
+  }, [onCredential, onError]);
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
 
     let cancelled = false;
     const init = () => {
-      if (cancelled || !window.google?.accounts?.id) return false;
+      if (cancelled || !window.google?.accounts?.id || !gisBtnRef.current) return false;
+
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: async (response) => {
           if (!response?.credential) {
-            onError?.('Google did not return a valid credential.');
+            onErrorRef.current?.('Google did not return a valid credential.');
             return;
           }
           setBusy(true);
           try {
-            await onCredential(response.credential);
+            await onCredentialRef.current?.(response.credential);
           } catch (err) {
-            onError?.(err?.message || 'Google sign-in failed.');
+            onErrorRef.current?.(err?.message || 'Google sign-in failed.');
           } finally {
             setBusy(false);
           }
@@ -49,25 +58,28 @@ export default function GoogleSignInButton({
         auto_select: false,
       });
 
-      if (gisBtnRef.current) {
-        gisBtnRef.current.innerHTML = '';
-        window.google.accounts.id.renderButton(gisBtnRef.current, {
-          type: 'standard',
-          theme: 'filled_black',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          width: 400,
-        });
-      }
+      const measuredWidth = Math.round(wrapperRef.current?.offsetWidth || 320);
+      const btnWidth = Math.max(200, Math.min(400, measuredWidth));
+
+      gisBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(gisBtnRef.current, {
+        type: 'standard',
+        theme: 'filled_black',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: btnWidth,
+      });
       setReady(true);
       return true;
     };
 
     if (!init()) {
+      let attempts = 0;
       const timer = setInterval(() => {
-        if (init()) clearInterval(timer);
-      }, 250);
+        attempts += 1;
+        if (init() || attempts >= 60) clearInterval(timer);
+      }, 200);
       return () => {
         cancelled = true;
         clearInterval(timer);
@@ -77,22 +89,22 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, [onCredential, onError]);
+  }, []);
 
   const handleFallbackClick = () => {
     if (!GOOGLE_CLIENT_ID) {
-      onError?.('Google Sign-In needs VITE_GOOGLE_CLIENT_ID configured in your .env and Vercel Environment Variables.');
+      onErrorRef.current?.('Google Sign-In needs VITE_GOOGLE_CLIENT_ID configured in your .env and Vercel Environment Variables.');
       return;
     }
     if (window.google?.accounts?.id) {
       window.google.accounts.id.prompt();
     } else {
-      onError?.('Google Sign-In script is still loading. Please try again in a moment.');
+      onErrorRef.current?.('Google Sign-In script is still loading. Please try again in a moment.');
     }
   };
 
   return (
-    <div className="relative w-full">
+    <div ref={wrapperRef} className="relative w-full">
       {/* Visible custom dark-theme button */}
       <button
         type="button"
@@ -104,12 +116,14 @@ export default function GoogleSignInButton({
         <span>{busy ? 'Signing in with Google…' : label}</span>
       </button>
 
-      {/* Transparent official GIS overlay button so clicks open Google's popup reliably without popup blockers */}
-      {GOOGLE_CLIENT_ID && ready && !busy && !disabled && (
+      {/* Always-mounted official GIS overlay so the ref exists on first render (no refresh needed) */}
+      {GOOGLE_CLIENT_ID && (
         <div
           ref={gisBtnRef}
           aria-hidden="true"
-          className="absolute inset-0 overflow-hidden opacity-[0.001] cursor-pointer flex items-center justify-center"
+          className={`absolute inset-0 overflow-hidden opacity-[0.001] cursor-pointer flex items-center justify-center ${
+            ready && !busy && !disabled ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
         />
       )}
     </div>
