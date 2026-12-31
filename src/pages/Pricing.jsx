@@ -220,170 +220,219 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* YouPI-PG Interactive Checkout Modal */}
+      {/* Clean 2-Column UPI Checkout Modal */}
       {modalOrder && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm grid place-items-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md grid place-items-center p-4"
           onClick={() => setModalOrder(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="YouPI-PG UPI Checkout"
-            className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#181426] p-6 shadow-2xl"
+            aria-label="UPI Checkout"
+            className="relative w-full max-w-[780px] max-h-[92vh] overflow-y-auto rounded-2xl border border-white/12 bg-[#161224] shadow-[0_32px_80px_rgba(0,0,0,0.65)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div>
-                <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">YouPI-PG · 0% Fee UPI Checkout</div>
-                <h3 className="text-lg font-semibold text-[#FFF0EB] mt-0.5">{modalOrder.planName}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalOrder(null)}
-                aria-label="Close"
-                className="p-1.5 text-slate2 hover:text-navy rounded-lg"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Amount & Order Summary */}
-            <div className="rounded-xl border border-white/10 bg-[#120E1E] px-4 py-3 space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-slate2">Amount Payable</span>
-                <span className="text-2xl font-bold tabular-nums text-[#FFF0EB]">₹{modalOrder.amount}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5 text-xs">
-                <span className="text-slate2">Order ID</span>
-                <button
-                  type="button"
-                  onClick={() => copyText(modalOrder.orderId, 'order')}
-                  className="inline-flex items-center gap-1.5 font-mono text-navy hover:text-brand"
-                >
-                  <span>{modalOrder.orderId}</span>
-                  {copied ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
-                </button>
-              </div>
-              {modalOrder.upiId && (
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5 text-xs">
-                  <span className="text-slate2">Pay to UPI ID</span>
-                  <button
-                    type="button"
-                    onClick={() => copyText(modalOrder.upiId, 'upi')}
-                    className="inline-flex items-center gap-1.5 font-mono text-navy hover:text-brand"
-                  >
-                    <span>{modalOrder.upiId}</span>
-                    {copiedUpi ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Payment Method Selector */}
-            <div className="mt-5">
-              <div className="text-xs font-medium text-[#FFF0EB]/85 mb-2.5">
-                How would you like to pay?
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                {PAY_METHODS.map((m) => {
-                  const selected = payMethod === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => { setPayMethod(m.id); setStatusNote(null); }}
-                      className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
-                        selected
-                          ? 'border-brand bg-brand/10 shadow-sm shadow-brand/20'
-                          : 'border-white/10 bg-[#120E1E] hover:border-white/25'
-                      }`}
-                    >
-                      <span
-                        className="w-8 h-8 rounded-lg grid place-items-center shrink-0 text-white"
-                        style={{ background: `${m.accent}28`, color: m.accent }}
-                      >
-                        {m.id === 'qr' ? <QrCode size={16} /> : <Smartphone size={16} />}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#FFF0EB] truncate">{m.name}</div>
-                        <div className="text-[10px] text-slate2 truncate">{m.desc}</div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* QR View or Direct App Button */}
-            {payMethod === 'qr' && qrUrl ? (
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#120E1E] p-4 flex flex-col items-center text-center">
-                <img
-                  src={qrUrl}
-                  alt={`UPI QR code for ₹${modalOrder.amount}`}
-                  className="w-40 h-40 rounded-lg bg-white p-2"
-                />
-                <p className="text-xs text-slate2 mt-2.5">
-                  Scan with <b className="text-[#FFF0EB]">GPay, PhonePe, Paytm</b> or any UPI app to pay ₹{modalOrder.amount}
-                </p>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handlePayNow}
-                className="mt-4 w-full text-white font-semibold text-sm rounded-xl py-3 shadow-lg shadow-brand/25 hover:shadow-brand/40 transition-all inline-flex items-center justify-center gap-2"
-                style={{ background: 'linear-gradient(135deg, #FF6B4A 0%, #FF8A65 100%)' }}
-              >
-                <span>Pay ₹{modalOrder.amount} via {activeMethod.name}</span>
-                <ArrowRight size={15} />
-              </button>
-            )}
-
-            {/* UTR Confirmation Input */}
-            <div className="mt-4 pt-4 border-t border-white/10">
-              <label className="block text-xs text-slate2 mb-1.5" htmlFor="utr-input">
-                Already paid? Enter 12-digit UTR / Ref No. <span className="text-slate2/60">(optional)</span>
-              </label>
-              <input
-                id="utr-input"
-                type="text"
-                value={utr}
-                onChange={(e) => setUtr(e.target.value)}
-                placeholder="e.g. 412345678901"
-                className="w-full rounded-xl border border-white/10 bg-[#120E1E] px-3.5 py-2.5 text-sm font-mono text-[#FFF0EB] placeholder:text-slate2/40 focus:outline-none focus:border-brand"
-              />
-            </div>
-
-            {statusNote && (
-              <div
-                className={`mt-3 rounded-xl px-3.5 py-2.5 text-xs flex items-start gap-2 ${
-                  statusNote.type === 'ok'
-                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
-                    : statusNote.type === 'err'
-                      ? 'bg-danger border border-red-400/30 text-red-300'
-                      : 'bg-warn border border-yellow-600/30 text-yellow-700'
-                }`}
-              >
-                {statusNote.type === 'ok' ? <CheckCircle2 size={15} className="shrink-0 mt-0.5" /> : <AlertCircle size={15} className="shrink-0 mt-0.5" />}
-                <span>{statusNote.text}</span>
-              </div>
-            )}
-
+            {/* Close button */}
             <button
               type="button"
-              disabled={checking}
-              onClick={verifyOrSubmit}
-              className="mt-3 w-full border border-white/15 hover:border-brand text-[#FFF0EB] font-medium text-sm rounded-xl py-2.5 inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+              onClick={() => setModalOrder(null)}
+              aria-label="Close"
+              className="absolute top-4 right-4 z-10 p-2 rounded-lg text-[#a79fbd] hover:text-[#FFF0EB] hover:bg-white/[0.06] transition-colors"
             >
-              {checking && <Loader2 size={14} className="animate-spin text-brand" />}
-              {checking ? 'Verifying…' : utr.trim() ? 'Submit UTR & Verify' : 'I Have Paid — Verify Status'}
+              <X size={18} />
             </button>
 
-            <p className="mt-3 text-center text-[11px] text-slate2/70 flex items-center justify-center gap-1.5">
-              <ShieldCheck size={12} className="text-emerald-700 shrink-0" />
-              0% gateway fee · Verified directly via YouPI-PG webhook
-            </p>
+            <div className="grid md:grid-cols-[1fr_1.05fr]">
+              {/* Left column: Summary & payment method */}
+              <div className="p-6 md:p-7 bg-[#110D1D] border-b md:border-b-0 md:border-r border-white/[0.08] flex flex-col justify-between">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B4A]/30 bg-[#FF6B4A]/10 px-2.5 py-1 text-[10px] font-semibold text-[#FF8A65] uppercase tracking-wider">
+                    <ShieldCheck size={12} />
+                    <span>Zero-Fee UPI Checkout</span>
+                  </div>
+                  <h3 className="text-xl font-semibold text-[#FFF0EB] mt-3 pr-8 md:pr-0">
+                    {modalOrder.planName}
+                  </h3>
+                  <p className="text-xs text-[#a79fbd] mt-1">
+                    Instant credit activation after UTR verification.
+                  </p>
+
+                  {/* Hero amount */}
+                  <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#181426] p-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-xs font-medium text-[#a79fbd]">Amount Payable</span>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-3xl font-bold tabular-nums tracking-tight text-[#FFF0EB]">
+                          ₹{modalOrder.amount}
+                        </span>
+                        <span className="text-[11px] text-[#a79fbd]">INR</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 pt-3 border-t border-white/[0.07] space-y-2.5 text-xs">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[#a79fbd] shrink-0">Order ID</span>
+                        <button
+                          type="button"
+                          onClick={() => copyText(modalOrder.orderId, 'order')}
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#FFF0EB] hover:text-[#FF8A65] transition-colors truncate"
+                          title="Copy Order ID"
+                        >
+                          <span className="truncate">{modalOrder.orderId}</span>
+                          {copied ? <Check size={13} className="text-emerald-400 shrink-0" /> : <Copy size={13} className="text-[#a79fbd] shrink-0" />}
+                        </button>
+                      </div>
+
+                      {modalOrder.upiId && (
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[#a79fbd] shrink-0">UPI ID</span>
+                          <button
+                            type="button"
+                            onClick={() => copyText(modalOrder.upiId, 'upi')}
+                            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#FFF0EB] hover:text-[#FF8A65] transition-colors truncate"
+                            title="Copy UPI ID"
+                          >
+                            <span className="truncate">{modalOrder.upiId}</span>
+                            {copiedUpi ? <Check size={13} className="text-emerald-400 shrink-0" /> : <Copy size={13} className="text-[#a79fbd] shrink-0" />}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Payment Method Selector */}
+                  <div className="mt-5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#a79fbd] mb-2.5">
+                      Choose Payment App
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {PAY_METHODS.map((m) => {
+                        const selected = payMethod === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => { setPayMethod(m.id); setStatusNote(null); }}
+                            className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                              selected
+                                ? 'border-[#FF6B4A] bg-[#FF6B4A]/12 shadow-sm shadow-[#FF6B4A]/15'
+                                : 'border-white/[0.08] bg-[#181426] hover:border-white/20'
+                            }`}
+                          >
+                            <span
+                              className="w-8 h-8 rounded-lg grid place-items-center shrink-0"
+                              style={{ background: `${m.accent}24`, color: m.accent }}
+                            >
+                              {m.id === 'qr' ? <QrCode size={15} /> : <Smartphone size={15} />}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#FFF0EB] truncate">{m.name}</div>
+                              <div className="text-[10px] text-[#a79fbd] truncate">{m.desc}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-white/[0.07] flex items-center gap-2 text-[11px] text-[#a79fbd]">
+                  <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+                  <span>Direct bank transfer · 0% gateway fee · GST invoice</span>
+                </div>
+              </div>
+
+              {/* Right column: QR / App button + UTR verification */}
+              <div className="p-6 md:p-7 flex flex-col justify-between">
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#a79fbd] mb-3 pr-8">
+                    Step 1 · Complete Payment
+                  </div>
+
+                  {payMethod === 'qr' && qrUrl ? (
+                    <div className="rounded-xl border border-white/[0.08] bg-[#110D1D] p-4 flex flex-col items-center text-center">
+                      <div className="rounded-xl bg-white p-2.5 shadow-lg shadow-black/30">
+                        <img
+                          src={qrUrl}
+                          alt={`UPI QR code for ₹${modalOrder.amount}`}
+                          className="w-40 h-40 block"
+                        />
+                      </div>
+                      <p className="text-xs text-[#a79fbd] mt-3 leading-relaxed">
+                        Scan with <span className="font-semibold text-[#FFF0EB]">GPay, PhonePe, Paytm</span> or any UPI app to pay{' '}
+                        <span className="font-semibold text-[#FFF0EB]">₹{modalOrder.amount}</span>
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-white/[0.08] bg-[#110D1D] p-5 flex flex-col items-center text-center min-h-[212px] justify-center">
+                      <span
+                        className="w-12 h-12 rounded-2xl grid place-items-center mb-3"
+                        style={{ background: `${activeMethod.accent}22`, color: activeMethod.accent }}
+                      >
+                        <Smartphone size={24} />
+                      </span>
+                      <div className="text-sm font-semibold text-[#FFF0EB]">Pay with {activeMethod.name}</div>
+                      <p className="text-xs text-[#a79fbd] mt-1 max-w-[230px]">
+                        Opens your UPI app with <span className="text-[#FFF0EB] font-medium">₹{modalOrder.amount}</span> pre-filled.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handlePayNow}
+                        className="mt-4 w-full text-white font-semibold text-sm rounded-xl py-2.5 shadow-lg shadow-[#FF6B4A]/25 hover:brightness-105 transition-all inline-flex items-center justify-center gap-2"
+                        style={{ background: 'linear-gradient(135deg, #FF6B4A 0%, #FF8A65 100%)' }}
+                      >
+                        <span>Open {activeMethod.name}</span>
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Step 2: UTR Confirmation */}
+                  <div className="mt-5">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#a79fbd] mb-2" htmlFor="utr-input">
+                      Step 2 · Confirm Payment (UTR / Ref No.)
+                    </label>
+                    <input
+                      id="utr-input"
+                      type="text"
+                      value={utr}
+                      onChange={(e) => setUtr(e.target.value)}
+                      placeholder="Enter 12-digit UTR e.g. 412345678901"
+                      className="w-full rounded-xl border border-white/12 bg-[#110D1D] px-3.5 py-2.5 text-sm font-mono text-[#FFF0EB] placeholder:text-[#a79fbd]/45 focus:outline-none focus:border-[#FF6B4A] focus:ring-2 focus:ring-[#FF6B4A]/20 transition-all"
+                    />
+                  </div>
+
+                  {statusNote && (
+                    <div
+                      className={`mt-3 rounded-xl px-3.5 py-2.5 text-xs flex items-start gap-2 ${
+                        statusNote.type === 'ok'
+                          ? 'bg-emerald-500/10 border border-emerald-400/30 text-emerald-300'
+                          : statusNote.type === 'err'
+                            ? 'bg-red-500/10 border border-red-400/30 text-red-300'
+                            : 'bg-amber-500/10 border border-amber-400/30 text-amber-200'
+                      }`}
+                    >
+                      {statusNote.type === 'ok'
+                        ? <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-400" />
+                        : <AlertCircle size={15} className="shrink-0 mt-0.5" />}
+                      <span>{statusNote.text}</span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={checking}
+                  onClick={verifyOrSubmit}
+                  className="mt-4 w-full text-white font-semibold text-sm rounded-xl py-3 inline-flex items-center justify-center gap-2 shadow-lg shadow-[#FF6B4A]/25 hover:brightness-105 transition-all disabled:opacity-60"
+                  style={{ background: 'linear-gradient(135deg, #FF6B4A 0%, #FF8A65 100%)' }}
+                >
+                  {checking && <Loader2 size={15} className="animate-spin" />}
+                  {checking ? 'Verifying…' : utr.trim() ? 'Submit UTR & Verify Payment' : 'I Have Paid — Verify Status'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
