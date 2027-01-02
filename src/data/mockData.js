@@ -158,6 +158,9 @@ export const faqs = [
 export const seoPages = {
   '/bank-statement-pdf-to-excel-india': {
     title: 'Bank Statement PDF to Excel India',
+    metaTitle: 'Bank Statement PDF to Excel India (SBI, HDFC, ICICI, Axis) | billsysncai.in',
+    metaDescription: 'Convert Indian bank statement PDFs (SBI, HDFC, ICICI, Bank of India, Axis, PNB, Kotak) to clean Excel or Tally Prime XML in 30 seconds with running-balance verification.',
+    keywords: 'bank statement PDF to Excel India, SBI bank statement to Excel, HDFC statement to Tally XML, ICICI PDF to Excel, multi-line narration bank parser',
     subtitle: 'Convert SBI, HDFC, ICICI, Bank of India, Bank of Maharashtra, Axis, PNB and Kotak statements to clean Excel or Tally XML.',
     badges: ['SBI', 'HDFC', 'ICICI', 'Bank of India', 'Bank of Maharashtra', 'Axis', 'PNB', 'Kotak', 'PDF', 'Scanned PDF'],
     explanation: [
@@ -165,9 +168,17 @@ export const seoPages = {
       'Debit and credit columns are preserved exactly as printed. We detect separate Withdrawal/Deposit columns as well as single-column "Dr/Cr" layouts, and validate the running balance on every row so missing or misread amounts are caught immediately.',
       'Export to Excel for reconciliation or to Tally Prime XML as payment and receipt vouchers. Password-protected PDFs are supported, and files are auto-deleted after 24 hours.',
     ],
+    faqs: [
+      { q: 'Which Indian banks are supported for PDF to Excel conversion?', a: 'We support SBI, HDFC Bank, ICICI Bank, Axis Bank, Bank of India, Bank of Maharashtra, Punjab National Bank (PNB), Kotak Mahindra Bank, and most standard Indian bank PDF layouts.' },
+      { q: 'How does billsysncai verify bank statement accuracy?', a: 'Every row is checked against the running balance formula (Previous Balance − Debit + Credit = Current Balance). Any mismatch is highlighted in yellow so you can fix it before exporting to Excel or Tally.' },
+      { q: 'Can I import the converted bank statement directly into Tally Prime?', a: 'Yes. Download the Tally XML export to import Payment (debit) and Receipt (credit) vouchers directly via Gateway of Tally → Import Data → Vouchers.' },
+    ],
   },
   '/pdf-invoice-to-tally-xml': {
     title: 'PDF Invoice to Tally XML',
+    metaTitle: 'PDF Invoice to Tally Prime XML & GSTR-2B Excel Converter | billsysncai.in',
+    metaDescription: 'Convert Indian GST invoice PDFs and WhatsApp bill photos into Tally Prime XML purchase vouchers and GSTR-2B ready Excel with auto GSTIN & math checks.',
+    keywords: 'PDF invoice to Tally XML, GST invoice to Tally Prime, WhatsApp bill photo to Excel, GSTR-2B Excel converter, purchase voucher XML Tally',
     subtitle: 'Turn GST invoice PDFs and WhatsApp bill photos into Tally Prime XML — no more manual voucher entry.',
     badges: ['GST Invoice PDF', 'JPG', 'PNG', 'WhatsApp Photos', 'Tally Prime XML', 'GSTR-2B Excel', 'CGST / SGST / IGST', 'HSN'],
     explanation: [
@@ -175,15 +186,61 @@ export const seoPages = {
       'Every row is auto math-checked: if taxable value plus taxes does not equal the invoice total, the row turns yellow. GSTINs that are not 15 characters get a red border so you can fix them before filing.',
       'Download a Tally Prime XML that imports as purchase vouchers with ledgers auto-mapped, or a GSTR-2B ready Excel for reconciliation with the government portal.',
     ],
+    faqs: [
+      { q: 'Does the Tally XML create missing vendor and GST ledgers automatically?', a: 'Yes. The generated XML includes ledger masters for Sundry Creditors (with GSTIN), Purchase Accounts by HSN, and Input CGST/SGST/IGST ledgers so Tally Prime can import cleanly.' },
+      { q: 'Can I convert WhatsApp photos of supplier bills to Tally XML?', a: 'Yes. Upload JPG or PNG bill photos directly. Our OCR extracts the fields and flags any math mismatch or invalid 15-character GSTIN for one-click review.' },
+      { q: 'Is the Excel export ready for GSTR-2B reconciliation?', a: 'Yes. Columns include Invoice No, Date, Vendor Name, GSTIN, HSN, Taxable Value, CGST, SGST, IGST, and Total, formatted for quick GSTR-2B matching.' },
+    ],
   },
   '/transport-lr-bilty-to-excel': {
     title: 'Transport LR (Bilty) to Excel',
+    metaTitle: 'Transport LR (Bilty) to Excel & Tally XML Converter India | billsysncai.in',
+    metaDescription: 'Digitize handwritten or printed Indian transport lorry receipts (LR / bilty) into clean trip-sheet Excel and Tally Prime XML in 30 seconds.',
+    keywords: 'transport LR to Excel, bilty to Excel converter, lorry receipt OCR India, freight billing Excel, transport accounting Tally XML',
     subtitle: 'Digitize lorry receipts and bilty — even handwritten ones — into a structured Excel sheet.',
     badges: ['Lorry Receipt', 'Bilty', 'Handwritten LR', 'JPG', 'PNG', 'PDF', 'Excel', 'Tally XML'],
     explanation: [
       'Transport firms deal with stacks of LR copies in different formats. billsysncai reads LR number, consignor, consignee, vehicle number, origin/destination, weight, freight and advance, even from handwritten and stamped copies.',
       'Multi-line goods descriptions and charges (hamali, detention, door delivery) are kept together on one row, with freight totals checked so errors are highlighted for review.',
       'Export a clean Excel for billing and reconciliation, or push freight bills to Tally Prime as vouchers. Files auto-delete after 24 hours.',
+    ],
+    faqs: [
+      { q: 'Can it read handwritten or carbon-copy lorry receipts (bilty)?', a: 'Yes. Upload clear photos or scans of handwritten or stamped LRs. Low-confidence numbers are highlighted so your team can verify them side-by-side against the image.' },
+      { q: 'What fields are extracted from each LR?', a: 'LR number, date, vehicle number, consignor, consignee, route, weight, freight amount, advance, and deductions — ready for trip sheets and freight invoicing.' },
+    ],
+  },
+  '/sbi-bank-statement-pdf-to-excel': {
+    title: 'SBI Bank Statement PDF to Excel',
+    metaTitle: 'SBI Bank Statement PDF to Excel & Tally XML Converter | billsysncai.in',
+    metaDescription: 'Convert State Bank of India (SBI) Current & Savings account PDF statements into clean Excel (.xlsx) and Tally Prime XML with multi-line UPI/NEFT narration merging.',
+    keywords: 'SBI bank statement PDF to Excel, State Bank of India statement to Tally XML, SBI PDF to xlsx, SBI account statement converter',
+    subtitle: 'Convert State Bank of India (SBI) Current, OD, and Savings PDF statements into balanced Excel sheets and Tally Prime XML.',
+    badges: ['SBI Current A/c', 'SBI Savings A/c', 'SBI OD/CC', 'Multi-line Narrations', 'Excel (.xlsx)', 'Tally Prime XML'],
+    explanation: [
+      'State Bank of India (SBI) statements frequently wrap UPI, NEFT, and RTGS descriptions across multiple lines and include repeating page headers. billsysncai automatically merges wrapped narrations and strips page footers so every transaction sits on a single clean row.',
+      'Each row is verified against SBI’s running balance column. If a debit or credit cell is blank or shown as a dash (-), the balance check catches any discrepancy immediately.',
+      'Export a formatted .xlsx workbook for CA audit workpapers, or download a Tally Prime XML file containing balanced Payment and Receipt vouchers.',
+    ],
+    faqs: [
+      { q: 'Does it work with SBI Corporate / Current Account statements?', a: 'Yes. Both SBI Retail (YONO / OnlineSBI) and SBI Corporate (CINB) PDF statements are supported.' },
+      { q: 'Are my SBI statement files deleted after conversion?', a: 'Yes. All uploaded bank statements are processed in memory and auto-deleted within 24 hours.' },
+    ],
+  },
+  '/hdfc-bank-statement-pdf-to-excel': {
+    title: 'HDFC Bank Statement PDF to Excel',
+    metaTitle: 'HDFC Bank Statement PDF to Excel & Tally XML Converter | billsysncai.in',
+    metaDescription: 'Convert HDFC Bank Current, OD, and Savings statement PDFs to structured Excel (.xlsx) and Tally Prime XML in 30 seconds with automatic balance checks.',
+    keywords: 'HDFC bank statement PDF to Excel, HDFC statement to Tally XML, HDFC NetBanking PDF to xlsx, HDFC OD statement converter',
+    subtitle: 'Turn HDFC Bank NetBanking PDF statements into clean Excel sheets and Tally Prime Payment/Receipt vouchers in seconds.',
+    badges: ['HDFC Current A/c', 'HDFC Savings', 'HDFC OD/CC', 'UPI / NEFT / RTGS', 'Excel (.xlsx)', 'Tally Prime XML'],
+    explanation: [
+      'HDFC Bank PDF statements pack long NEFT/RTGS/IMPS narrations, cheque reference numbers, and value dates into tight columns. billsysncai separates Date, Narration, Ref No, Withdrawal (Debit), Deposit (Credit), and Closing Balance cleanly.',
+      'Running-balance math is checked automatically on every transaction row, and footer summary boxes are excluded so totals are never double-counted.',
+      'Download a clean Excel spreadsheet for bank reconciliation or export directly to Tally Prime XML.',
+    ],
+    faqs: [
+      { q: 'Does it preserve HDFC cheque and UTR reference numbers?', a: 'Yes. UTR, NEFT, IMPS, UPI, and cheque numbers are extracted into the Ref No column and preserved in the Tally XML voucher reference.' },
+      { q: 'How many pages can I convert free?', a: 'Every new account gets 10 free pages with no credit card required, and extra credits start at ₹199 for 200 pages.' },
     ],
   },
 };

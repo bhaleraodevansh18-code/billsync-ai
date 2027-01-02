@@ -7,6 +7,7 @@ import {
 import { plans, faqs } from '../data/mockData.js';
 import { createPaymentOrder, getPaymentStatus, submitPaymentUtr } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import SeoHead from '../components/SeoHead.jsx';
 
 const PLAN_IDS = {
   'Free Trial': 'free',
@@ -131,8 +132,25 @@ export default function Pricing() {
     ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(modalOrder.upiUri)}`
     : null;
 
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-6 pt-20 pb-12">
+      <SeoHead
+        title="Pricing — Pay Only for What You Convert | billsysncai.in"
+        description="Start with 10 free pages. Credit Pack ₹199 (200 pages, never expire) or CA / Office Pro ₹499/month (1,200 pages). Instant UPI activation with GST invoice."
+        keywords="GST invoice converter pricing India, Tally XML converter cost, bank statement PDF to Excel price, CA OCR pricing"
+        path="/pricing"
+        jsonLd={faqSchema}
+      />
       <div className="text-center">
         <div className="inline-flex items-center gap-1.5 text-xs font-medium text-brand bg-brand/10 border border-brand/30 rounded-full px-3 py-1 mb-4">
           <ShieldCheck size={14} />

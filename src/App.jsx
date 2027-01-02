@@ -3,8 +3,10 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
 import AppSidebar from './components/AppSidebar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import SeoHead from './components/SeoHead.jsx';
 import Landing from './pages/Landing.jsx';
 import WorkspaceHub from './pages/WorkspaceHub.jsx';
 import Converter from './pages/Converter.jsx';
@@ -39,20 +41,31 @@ function AppShell() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const isAuthPage = pathname === '/login' || pathname === '/signup';
+  const isPrivateRoute = isAuthPage || pathname === '/admin' || pathname === '/dashboard' || pathname === '/profile' || pathname === '/converter';
+  const isPublicSubpage = pathname === '/pricing' || Boolean(seoPages[pathname]);
   const isAdmin = user?.role === 'admin';
   const showUserSidebar = Boolean(user) && !isAdmin && !isAuthPage;
   const showAdminNavbar = Boolean(user) && isAdmin && !isAuthPage;
+  const showPublicChrome = !user && isPublicSubpage;
 
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollTop />
+      {isPrivateRoute && (
+        <SeoHead
+          title={`${pathname.slice(1).replace(/^\w/, (c) => c.toUpperCase())} | billsysncai.in`}
+          description="billsysncai.in workspace."
+          path={pathname}
+          noindex
+        />
+      )}
       {showUserSidebar && <AppSidebar />}
-      {showAdminNavbar && <Navbar />}
+      {(showAdminNavbar || showPublicChrome) && <Navbar />}
       <main
         className={`flex-1 ${
           showUserSidebar
             ? 'pt-14 lg:pl-[240px]'
-            : showAdminNavbar
+            : (showAdminNavbar || showPublicChrome)
               ? 'pt-16'
               : ''
         }`}
@@ -63,15 +76,16 @@ function AppShell() {
           <Route path="/admin" element={<Admin />} />
           <Route path="/" element={<RootEntry />} />
           <Route path="/converter" element={<ProtectedRoute><Converter /></ProtectedRoute>} />
-          <Route path="/pricing" element={<ProtectedRoute><Pricing /></ProtectedRoute>} />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           {Object.entries(seoPages).map(([path, cfg]) => (
-            <Route key={path} path={path} element={<ProtectedRoute><SeoPage {...cfg} path={path} /></ProtectedRoute>} />
+            <Route key={path} path={path} element={<SeoPage {...cfg} path={path} />} />
           ))}
           <Route path="*" element={<RootEntry />} />
         </Routes>
       </main>
+      {showPublicChrome && <Footer />}
     </div>
   );
 }

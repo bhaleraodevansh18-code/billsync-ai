@@ -3,7 +3,10 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const BASE = import.meta.env.VITE_API_URL || '/api';
 const AuthContext = createContext(null);
 
-const getStoredToken = () => localStorage.getItem('bs_token') || sessionStorage.getItem('bs_token');
+const getStoredToken = () => {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem('bs_token') || sessionStorage.getItem('bs_token');
+};
 const clearStoredToken = () => {
   localStorage.removeItem('bs_token');
   sessionStorage.removeItem('bs_token');
@@ -22,7 +25,7 @@ async function parseJson(res, fallback) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(getStoredToken()));
 
   // Restore session from localStorage or sessionStorage on mount
   useEffect(() => {

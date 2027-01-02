@@ -21,6 +21,8 @@ export default function Footer() {
           <h4 className="text-sm font-medium mb-4">Tools</h4>
           <ul className="space-y-3">
             <li><Link className={col} to="/bank-statement-pdf-to-excel-india">Bank Statement PDF to Excel</Link></li>
+            <li><Link className={col} to="/sbi-bank-statement-pdf-to-excel">SBI Statement PDF to Excel</Link></li>
+            <li><Link className={col} to="/hdfc-bank-statement-pdf-to-excel">HDFC Statement PDF to Excel</Link></li>
             <li><Link className={col} to="/pdf-invoice-to-tally-xml">PDF Invoice to Tally XML</Link></li>
             <li><Link className={col} to="/transport-lr-bilty-to-excel">Transport LR to Excel</Link></li>
           </ul>

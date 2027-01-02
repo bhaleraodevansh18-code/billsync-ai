@@ -9,6 +9,7 @@ import BrandLogo from '../components/BrandLogo.jsx';
 import Reveal from '../components/Reveal.jsx';
 import N8nWorkflowHero from '../components/N8nWorkflowHero.jsx';
 import RulerScrollbar from '../components/RulerScrollbar.jsx';
+import SeoHead from '../components/SeoHead.jsx';
 import { plans, faqs, SUPPORT_EMAIL } from '../data/mockData.js';
 
 const MARQUEE_ITEMS = [
@@ -80,9 +81,25 @@ const AUDIENCES = [
 
 export default function Landing() {
   const [openFaq, setOpenFaq] = useState(0);
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
 
   return (
     <div id="top" className="min-h-screen bg-[#0F0B1A] text-[#FFF0EB] overflow-x-hidden">
+      <SeoHead
+        title="billsysncai.in — GST Invoice & Bank Statement PDF to Excel / Tally Prime XML"
+        description="Convert Indian GST invoice PDFs, WhatsApp bill photos, SBI/HDFC/ICICI bank statements, and transport lorry receipts (LR/bilty) to GSTR-2B ready Excel and Tally Prime XML in 30 seconds."
+        keywords="GST invoice to Tally XML, bank statement PDF to Excel India, SBI statement to Excel, HDFC statement to Tally, GSTR-2B Excel converter, transport LR bilty to Excel"
+        path="/"
+        jsonLd={faqSchema}
+      />
       <RulerScrollbar />
       {/* Fixed Marketing Navbar */}
       <header className="fixed top-0 left-0 right-0 z-40 bg-[#0F0B1A]/90 backdrop-blur-xl border-b border-white/[0.08] md:pr-[60px]">
@@ -364,15 +381,28 @@ export default function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.08] py-8 px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#a79fbd]">
-          <BrandLogo className="h-6 w-auto" animate={false} />
-          <div className="flex flex-wrap items-center gap-5">
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[#FFF0EB]">{SUPPORT_EMAIL}</a>
-            <Link to="/login" className="hover:text-[#FFF0EB]">Log in</Link>
-            <Link to="/signup" className="hover:text-[#FFF0EB]">Sign up</Link>
+      <footer className="border-t border-white/[0.08] py-10 px-6">
+        <div className="max-w-6xl mx-auto flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-center sm:justify-between gap-4 text-xs text-[#a79fbd] pb-6 border-b border-white/[0.06]">
+            <span className="font-medium text-[#FFF0EB]">Free Converter Tools</span>
+            <nav aria-label="SEO tool links" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <Link to="/bank-statement-pdf-to-excel-india" className="hover:text-[#FFF0EB]">Bank Statement PDF to Excel</Link>
+              <Link to="/sbi-bank-statement-pdf-to-excel" className="hover:text-[#FFF0EB]">SBI Statement to Excel</Link>
+              <Link to="/hdfc-bank-statement-pdf-to-excel" className="hover:text-[#FFF0EB]">HDFC Statement to Excel</Link>
+              <Link to="/pdf-invoice-to-tally-xml" className="hover:text-[#FFF0EB]">PDF Invoice to Tally XML</Link>
+              <Link to="/transport-lr-bilty-to-excel" className="hover:text-[#FFF0EB]">Transport LR to Excel</Link>
+              <Link to="/pricing" className="hover:text-[#FFF0EB]">Pricing</Link>
+            </nav>
           </div>
-          <span>© {new Date().getFullYear()} billsysncai. Made in India.</span>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#a79fbd]">
+            <BrandLogo className="h-6 w-auto" animate={false} />
+            <div className="flex flex-wrap items-center gap-5">
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[#FFF0EB]">{SUPPORT_EMAIL}</a>
+              <Link to="/login" className="hover:text-[#FFF0EB]">Log in</Link>
+              <Link to="/signup" className="hover:text-[#FFF0EB]">Sign up</Link>
+            </div>
+            <span>© {new Date().getFullYear()} billsysncai. Made in India.</span>
+          </div>
         </div>
       </footer>
     </div>
